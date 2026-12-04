@@ -7,6 +7,7 @@ from .health import ToolHealth
 from .model import TOOLS, grade, grip, label, sticky
 from .tracker import Fault, Glitch, Switch, Tracker
 
+
 def contact_text(n):
     return "Lost carriage contact" if n == 1 else f"Lost carriage contact {n} times within an hour"
 

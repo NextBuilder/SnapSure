@@ -1,4 +1,4 @@
-from .model import label
+from .model import MAINTENANCE_THRESHOLD, label
 
 WIKI = "https://wiki.snapmaker.com/en/snapmaker_u1/troubleshooting/"
 
@@ -114,7 +114,8 @@ def diagnose(health, signals):
         elif name in retrying:
             out.append(finding("retries", [name], "warning", f"{h.retry_rate():.1f} retries per 1,000 swaps"))
         if h.wear() >= 0.85:
-            out.append(finding("maintenance", [name], "info", f"{h.since_maintenance():,} of {int(h.since_maintenance() / h.wear()):,} swaps since maintenance"))
+            evidence = f"{h.since_maintenance():,} of {MAINTENANCE_THRESHOLD:,} swaps since maintenance"
+            out.append(finding("maintenance", [name], "info", evidence))
     collided = [t for t, s in signals.items() if s.get("collision")]
     if collided:
         out.append(finding("collision", collided, "warning", "Two toolheads reported attached during one swap"))

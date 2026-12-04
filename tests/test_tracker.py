@@ -55,11 +55,14 @@ def test_pause_after_failed_swap_raises_fault_then_recovers():
     tr = base()
     tr.update({"extruder": dict(SEATING)}, 1.0)
     tr.update({"extruder": dict(PARKED), "toolhead": {"extruder": "extruder1"}}, 1.4)
-    events = tr.update({
-        "extruder1": dict(LOST, error_count=1),
-        "print_stats": {"state": "paused"},
-        "exception_manager": {"exceptions": [{"id": 3, "index": 522, "code": 1, "message": "extruder1 failed"}]},
-    }, 3.0)
+    events = tr.update(
+        {
+            "extruder1": dict(LOST, error_count=1),
+            "print_stats": {"state": "paused"},
+            "exception_manager": {"exceptions": [{"id": 3, "index": 522, "code": 1, "message": "extruder1 failed"}]},
+        },
+        3.0,
+    )
     kinds = {type(e) for e in events}
     assert Fault in kinds
     exception = next(e for e in events if e.kind == "exception")

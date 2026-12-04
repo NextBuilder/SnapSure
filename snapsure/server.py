@@ -79,11 +79,15 @@ def create_app(engine, printer=None, after_action=None):
     async def stop(app):
         app[PUMP].cancel()
 
+    async def close(app):
+        await asyncio.gather(*(ws.close() for ws in list(hub.sockets)), return_exceptions=True)
+
     app.router.add_get("/", index)
     app.router.add_get("/api/state", state)
     app.router.add_get("/api/live", live)
     app.router.add_post("/api/actions/{name}", action)
     app.router.add_static("/", WEB, show_index=False)
     app.on_startup.append(start)
+    app.on_shutdown.append(close)
     app.on_cleanup.append(stop)
     return app

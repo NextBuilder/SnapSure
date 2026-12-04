@@ -9,12 +9,13 @@ SIM = web.AppKey("sim", asyncio.Task)
 
 
 class TwinPrinter:
-    def __init__(self, scenario="story", speed=20.0, seed=7, loop=True):
+    def __init__(self, scenario="story", speed=20.0, seed=7, loop=True, swaps=None):
         self.scenario = scenario
         self.speed = speed
         self.seed = seed
         self.loop = loop
-        self.sim = Simulator(scenario, seed)
+        self.swaps = swaps
+        self.sim = Simulator(scenario, seed, swaps)
         self.sockets = set()
 
     def objects(self):
@@ -39,7 +40,7 @@ class TwinPrinter:
             await asyncio.sleep(5)
             self.seed += 1
             status = self.sim.status
-            self.sim = Simulator(self.scenario, self.seed)
+            self.sim = Simulator(self.scenario, self.seed, self.swaps)
             self.sim.t = last + 60
             for name in self.sim.status:
                 if name.startswith("extruder"):
@@ -97,6 +98,10 @@ def create_twin(printer):
     async def stop(app):
         app[SIM].cancel()
 
+    async def close(app):
+        await asyncio.gather(*(ws.close() for ws in list(printer.sockets)), return_exceptions=True)
+
     app.on_startup.append(start)
+    app.on_shutdown.append(close)
     app.on_cleanup.append(stop)
     return app

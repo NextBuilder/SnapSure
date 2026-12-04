@@ -54,6 +54,7 @@ class Simulator:
         self.total = swaps or cfg["swaps"]
         self.t = 1000.0
         self.paused = False
+        self.failed = None
         self.pending = []
         self.status = {
             "toolhead": {"extruder": "extruder"},
@@ -77,6 +78,10 @@ class Simulator:
 
     def inject(self, diff):
         self.pending.append(diff)
+
+    def reseat(self):
+        if self.failed:
+            self.inject({self.failed: dict(PARKED)})
 
     def recover(self):
         self.inject({"recover": True})
@@ -109,7 +114,9 @@ class Simulator:
             p = i / self.total
             yield from self._print(active, self.rng.uniform(6.0, 28.0), p)
             target = self.rng.choice([t for t in TOOLS if t != active])
-            fail = self.cfg["fail"] == target and i == self.total - 1
+            fail = bool(self.cfg["fail"]) and i == self.total - 1 and self.cfg["fail"] != active
+            if fail:
+                target = self.cfg["fail"]
             yield from self._swap(active, target, p, fail)
             active = target
         yield from self._print(active, 20.0, 1.0)
@@ -140,7 +147,7 @@ class Simulator:
         settle = self._profile(target)["settle"]
         yield from self._set({target: dict(SEATING)}, self.rng.uniform(0.8, 1.1))
         attempts = 3 if fail else (2 if self.rng.random() < self._profile(target)["retry"](p) else 1)
-        for attempt in range(1, attempts):
+        for _ in range(1, attempts):
             yield from self._set({target: dict(PARKED)}, self._jitter(settle(p)) * 2)
             yield from self._set({target: dict(SEATING, **self._count(target, "retry_count"))}, 0.6)
         if fail:
@@ -160,12 +167,14 @@ class Simulator:
             settle * 3,
         )
         self.paused = True
+        self.failed = tool
         while not any("recover" in d for d in self.pending):
             yield None, self.t
             while self.pending and "recover" not in self.pending[0]:
                 yield from self._apply(self.pending.pop(0), 0.0)
         self.pending = [d for d in self.pending if "recover" not in d]
         self.paused = False
+        self.failed = None
         yield from self._set({tool: dict(PARKED)}, 45.0)
         yield from self._set({"print_stats": {"state": "printing"}, "exception_manager": {"exceptions": []}}, 8.0)
         yield from self._set({tool: dict(SEATING)}, 1.0)

@@ -93,9 +93,7 @@ class Tracker:
         if all(s == "PARKED" for s in states.values()):
             return not self.printing()
         active = self.active()
-        return states.get(active) == "ACTIVATE" and all(
-            s == "PARKED" for t, s in states.items() if t != active
-        )
+        return states.get(active) == "ACTIVATE" and all(s == "PARKED" for t, s in states.items() if t != active)
 
     def load(self, status, t):
         self.status = {k: dict(v) for k, v in status.items()}

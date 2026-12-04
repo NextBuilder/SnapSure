@@ -120,7 +120,7 @@ class ToolHealth:
             xs = range(n)
             mx = (n - 1) / 2
             my = sum(points) / n
-            slope = sum((x - mx) * (y - my) for x, y in zip(xs, points)) / sum((x - mx) ** 2 for x in xs)
+            slope = sum((x - mx) * (y - my) for x, y in zip(xs, points, strict=True)) / sum((x - mx) ** 2 for x in xs)
             if slope < -0.01:
                 options.append(((self.score - SERVICE) / -slope, "trend"))
         remaining = MAINTENANCE_THRESHOLD - self.since_maintenance()
