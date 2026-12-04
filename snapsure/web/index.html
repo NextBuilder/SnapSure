@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E9F2FA">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Tool-change health for the Snapmaker U1: health scores, failure forecasts, plain-language fixes and guided recovery.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SnapSure">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%231F6FFF%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.6%22 stroke-dasharray=%2242 15%22 stroke-linecap=%22round%22 transform=%22rotate(-50 16 16)%22/%3E%3Cpath d=%22M12 16.4l2.7 2.7 5.3-5.8%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>SnapSure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --sky: #E6F1FA;
+  --bg: #F4F6F9;
+  --card: #FFFFFF;
+  --well: #F5F7FA;
+  --ink: #12161B;
+  --ink-2: #5E6672;
+  --ink-3: #9198A2;
+  --line: #EDEFF3;
+  --blue: #1F6FFF;
+  --cyan: #12B3D6;
+  --healthy: #16B26B;
+  --watch: #F2A516;
+  --service: #EF4747;
+  --shadow: 0 1px 2px rgba(18, 22, 27, .04), 0 6px 24px -12px rgba(18, 22, 27, .12);
+  --r: 22px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --font: "Figtree", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; background: var(--bg); }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; padding: 0 var(--sar) 0 var(--sal); color: var(--ink); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; background: linear-gradient(180deg, var(--sky) 0, var(--bg) 520px) var(--bg); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 35; height: var(--sat); background: rgba(233, 242, 250, .82); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); pointer-events: none; }
+button, a, summary, input[type="range"] { touch-action: manipulation; }
+button, summary, .tabs, .brand, .conn, .pin { -webkit-user-select: none; user-select: none; }
+img { -webkit-touch-callout: none; -webkit-user-drag: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+a { color: var(--blue); text-decoration: none; }
+:focus-visible { outline: 2.5px solid var(--blue); outline-offset: 3px; border-radius: 12px; }
+.num { font-variant-numeric: tabular-nums; }
+.healthy { --tone: var(--healthy); }
+.watch, .warning { --tone: var(--watch); }
+.service, .critical { --tone: var(--service); }
+.info { --tone: var(--blue); }
+.glass { background: rgba(255, 255, 255, .92); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(18, 22, 27, .06), 0 10px 30px -12px rgba(18, 40, 70, .22); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
+}
+@media (prefers-reduced-transparency: reduce) { .glass { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--tone, var(--ink-2)); background: color-mix(in oklab, var(--tone, var(--ink-3)) 12%, white); white-space: nowrap; }
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #fff; background: var(--cyan); letter-spacing: .01em; }
+.muted { color: var(--ink-2); }
+.empty { color: var(--ink-2); margin: 0; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<style>
+.nav { position: sticky; top: max(10px, var(--sat)); z-index: 30; width: min(1160px, calc(100% - 24px)); margin: max(10px, var(--sat)) auto 0; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 10px 0 14px; border-radius: 18px; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+.brand svg { width: 28px; height: 28px; }
+.conn { margin-left: auto; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 12px; background: var(--well); font-size: 14px; font-weight: 600; }
+.conn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+.conn .dot.live { background: var(--healthy); box-shadow: 0 0 0 4px color-mix(in oklab, var(--healthy) 20%, transparent); }
+.conn .dot.demo { background: var(--blue); }
+.conn .dot.paused { background: var(--watch); }
+main { width: min(1160px, calc(100% - 24px)); margin: 0 auto; padding: 18px 0 calc(160px + var(--sab)); }
+.view[hidden] { display: none; }
+.view { animation: in .3s ease both; }
+@keyframes in { from { opacity: 0; transform: translateY(4px); } }
+</style>
+<header class="nav glass">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--blue)"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="42 15" stroke-linecap="round" transform="rotate(-50 16 16)"/><path d="M12 16.4l2.7 2.7 5.3-5.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>SnapSure</div>
+  <div class="conn" id="conn"><span class="dot"></span><span>Connecting</span></div>
+</header>
+
+<main>
+<style>
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.stack { display: grid; gap: 16px; }
+.device { padding: 20px 20px 18px; position: sticky; top: 84px; }
+.dev-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dev-head h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.dev-head p { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32ch; }
+.stage { position: relative; margin: 6px auto 0; width: min(100%, 420px); aspect-ratio: 780 / 840; }
+.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.pin { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: var(--tone); box-shadow: 0 0 0 3px #fff, 0 6px 16px -4px color-mix(in oklab, var(--tone) 70%, transparent); transition: transform .2s, background .4s; }
+@media (hover: hover) { .pin:hover { transform: translate(-50%, -50%) scale(1.12); } }
+.pin.on::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--tone); opacity: .45; animation: ping 2s ease-out infinite; }
+@keyframes ping { from { transform: scale(.75); opacity: .6; } to { transform: scale(1.25); opacity: 0; } }
+.readout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 8px; padding: 16px; border-radius: 18px; background: var(--well); }
+.big { display: flex; align-items: baseline; gap: 2px; color: var(--tone); }
+.big b { font-size: 56px; line-height: .95; font-weight: 700; letter-spacing: -.04em; }
+.big span { font-size: 17px; font-weight: 600; color: var(--ink-3); }
+.readout h2 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.readout p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
+.kpi { padding: 2px 14px; border-left: 1px solid var(--line); }
+.kpi:first-child { border-left: 0; padding-left: 4px; }
+.kpi b { display: block; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.kpi b small { font-size: 13px; font-weight: 600; color: var(--ink-3); margin-left: 2px; }
+.kpi span { font-size: 13px; color: var(--ink-2); }
+.sec { padding: 18px; }
+.sec-h { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 14px; }
+.sec-h h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.more { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 4px 2px; }
+.more svg { width: 16px; height: 16px; }
+.heads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.head { display: grid; justify-items: center; gap: 6px; padding: 12px 6px 12px; border-radius: 18px; background: var(--well); text-align: center; transition: transform .15s, box-shadow .2s; }
+@media (hover: hover) { .head:hover { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--tone) 40%, transparent); } }
+.head:active { transform: scale(.97); }
+.thumb { position: relative; width: 100%; max-width: 92px; aspect-ratio: 626 / 605; }
+.thumb img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(18, 22, 27, .14)); }
+.thumb .n { position: absolute; left: -2px; top: -4px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: var(--tone); box-shadow: 0 0 0 2.5px var(--well); }
+.head .score { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.head .score small { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.head .g { font-size: 13px; font-weight: 600; color: var(--tone); }
+.head .w { font-size: 12px; color: var(--ink-3); }
+.head .w.bad { color: var(--service); font-weight: 600; }
+.bar { height: 4px; width: 70%; border-radius: 2px; background: #E5E8EC; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 2px; background: var(--tone); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+.rows { display: grid; }
+.row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 16px; gap: 12px; align-items: center; padding: 12px 4px; border-top: 1px solid var(--line); transition: opacity .15s; }
+button.row:active { opacity: .55; }
+.row:first-child { border-top: 0; padding-top: 2px; }
+.ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--tone); background: color-mix(in oklab, var(--tone) 12%, white); }
+.ico svg { width: 20px; height: 20px; }
+.row b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.row span.s { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.35; }
+.row .chev { color: var(--ink-3); width: 16px; height: 16px; }
+.pills { display: flex; gap: 6px; }
+.pill { height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--well); }
+.pill[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.chart-top { display: flex; align-items: baseline; gap: 10px; margin: 0 2px 8px; }
+.chart-top b { font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
+.chart-top span { font-size: 13px; color: var(--ink-2); }
+.fig { position: relative; height: 170px; }
+.fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 10px 2px; border-top: 1px solid var(--line); font-size: 14px; }
+.feed li:first-child { border-top: 0; padding-top: 0; }
+.feed .d { width: 8px; height: 8px; border-radius: 50%; background: var(--tone, var(--ink-3)); transform: translateY(-1px); }
+.feed .who { font-weight: 700; margin-right: 6px; }
+.feed time { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+</style>
+<section class="view" id="view-device" aria-label="Device">
+  <div class="layout">
+    <article class="card device" aria-labelledby="dev-name">
+      <div class="dev-head">
+        <div><h1 id="dev-name">Snapmaker U1</h1><p id="dev-file">Waiting for the printer</p></div>
+        <span class="chip" id="dev-state"><i></i>Connecting</span>
+      </div>
+      <div class="stage" id="stage">
+        <img src="assets/u1-printer.webp" alt="Snapmaker U1 with its four toolheads">
+      </div>
+      <div class="readout" id="readout" aria-live="polite">
+        <div class="big"><b class="num" id="big">—</b><span>/100</span></div>
+        <div><h2 id="headline">Checking your toolheads</h2><p id="subline">SnapSure watches every tool change and warns you before a toolhead fails.</p></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </article>
+
+    <div class="stack">
+      <article class="card sec">
+        <div class="sec-h"><h3>Toolheads</h3><span class="more">Tap for details</span></div>
+        <div class="heads" id="heads"></div>
+      </article>
+      <article class="card sec">
+        <div class="sec-h"><h3>Needs attention</h3><button class="more" data-go="fixes">All fixes<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
+        <div class="rows" id="attention"></div>
+      </article>
+      <article class="card sec">
+        <div class="sec-h"><h3>Health trend</h3><div class="pills" id="pills" role="group" aria-label="Toolhead"></div></div>
+        <div class="chart-top"><b class="num" id="trend-now">—</b><span id="trend-note"></span></div>
+        <div class="fig" id="trend"></div>
+        <div class="legend"><span><i style="background:var(--healthy)"></i>Healthy 85+</span><span><i style="background:var(--watch)"></i>Watch 65–84</span><span><i style="background:var(--service)"></i>Service below 65</span></div>
+      </article>
+      <article class="card sec">
+        <div class="sec-h"><h3>Activity</h3><button class="more" data-go="activity">See all<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
+        <ul class="feed" id="latest"></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+.page-h { margin: 8px 4px 16px; }
+.page-h h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.page-h p { margin: 4px 0 0; color: var(--ink-2); }
+.narrow { max-width: 760px; margin-inline: auto; }
+.fixes { display: grid; gap: 12px; }
+.fix { overflow: hidden; }
+.fix summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 40px minmax(0, 1fr) 28px; gap: 14px; align-items: start; padding: 18px; }
+.fix summary::-webkit-details-marker { display: none; }
+.fix h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.fix .s { margin: 3px 0 8px; font-size: 14px; color: var(--ink-2); }
+.fix .tools { display: flex; gap: 6px; }
+.tool-chip { height: 22px; padding: 0 8px; border-radius: 7px; background: var(--well); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; }
+.tog { width: 28px; height: 28px; border-radius: 50%; background: var(--well); display: grid; place-items: center; transition: transform .25s; color: var(--ink-2); }
+.tog svg { width: 14px; height: 14px; }
+.fix[open] .tog { transform: rotate(180deg); }
+.fix .body { padding: 0 18px 18px 72px; }
+.fix .body > p { margin: 0 0 12px; color: var(--ink-2); }
+.steps { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: s; display: grid; gap: 8px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--well); font-size: 15px; }
+.steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 14px; font-size: 15px; font-weight: 600; background: var(--well); color: var(--ink); transition: transform .12s, opacity .2s; }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.all-feed { padding: 18px; }
+</style>
+<section class="view narrow" id="view-fixes" hidden aria-labelledby="fixes-h">
+  <div class="page-h"><h1 id="fixes-h">Fixes</h1><p>Ranked by urgency, with the matching Snapmaker Wiki guide.</p></div>
+  <div class="fixes" id="fixes"></div>
+</section>
+<section class="view narrow" id="view-activity" hidden aria-labelledby="act-h">
+  <div class="page-h"><h1 id="act-h">Activity</h1><p>Only the swaps worth knowing about.</p></div>
+  <div class="card all-feed"><ul class="feed" id="feed"></ul></div>
+</section>
+
+<style>
+.foot { display: grid; gap: 4px; margin: 34px 4px 0; font-size: 12px; color: var(--ink-3); }
+.foot b { color: var(--ink-2); font-weight: 600; }
+</style>
+<footer class="foot">
+  <span id="footnote">SnapSure is unofficial and not affiliated with Snapmaker.</span>
+  <span>Snapmaker U1 product images © Snapmaker, used with permission. Designed by <b>Next Design</b>.</span>
+</footer>
+</main>
+
+<style>
+.dock { position: fixed; left: 50%; bottom: max(14px, var(--sab)); transform: translateX(-50%); z-index: 40; display: grid; justify-items: center; gap: 8px; width: min(460px, calc(100% - 24px)); }
+.player { width: 100%; display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 16px 0 6px; border-radius: 18px; }
+.player[hidden] { display: none; }
+.play { width: 38px; height: 38px; flex: none; border-radius: 12px; background: var(--blue); color: #fff; display: grid; place-items: center; }
+.play svg { width: 14px; height: 14px; }
+.player input { flex: 1; accent-color: var(--blue); }
+.player .clock { font-size: 13px; color: var(--ink-2); white-space: nowrap; font-weight: 500; }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(330px, 100%); padding: 6px; border-radius: 22px; }
+.tabs a { position: relative; display: grid; justify-items: center; gap: 2px; padding: 7px 4px 6px; border-radius: 16px; color: var(--ink-3); font-size: 11.5px; font-weight: 600; transition: color .2s, background .25s; }
+.tabs a svg { width: 22px; height: 22px; }
+.tabs a:active { transform: scale(.94); }
+.tabs a[aria-current="page"] { color: var(--blue); background: color-mix(in oklab, var(--blue) 10%, white); }
+.badge { position: absolute; top: 3px; left: calc(50% + 7px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--service); color: #fff; font-size: 11px; line-height: 17px; text-align: center; }
+.badge[hidden] { display: none; }
+</style>
+<div class="dock">
+  <div class="player glass" id="player" hidden>
+    <button class="play" id="play" aria-label="Pause replay"></button>
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Replay position">
+    <span class="clock num" id="clock"></span>
+  </div>
+  <nav class="tabs glass" aria-label="Sections">
+    <a href="#device" data-tab="device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M4 9h16M9 3.5V9M15 3.5V9"/><path d="M8.5 13.5h7"/></svg>Device</a>
+    <a href="#fixes" data-tab="fixes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5L17 4l3 3-2.5 2.5"/></svg>Fixes<span class="badge" id="fix-count" hidden></span></a>
+    <a href="#activity" data-tab="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6H21"/></svg>Activity</a>
+  </nav>
+</div>
+
+<style>
+.scrim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: end center; padding: max(10px, var(--sat)) max(10px, var(--sar)) 10px max(10px, var(--sal)); background: rgba(18, 26, 38, .32); animation: in .2s ease both; }
+.scrim[hidden] { display: none; }
+.sheet { width: min(560px, 100%); max-height: min(860px, calc(100vh - var(--sat) - var(--sab) - 24px)); max-height: min(860px, calc(100dvh - var(--sat) - var(--sab) - 24px)); overflow: auto; border-radius: 28px; background: #fff; box-shadow: 0 30px 80px -20px rgba(18, 26, 38, .45); margin-bottom: max(6px, var(--sab)); animation: up .4s cubic-bezier(.2, .8, .2, 1) both; overscroll-behavior: contain; }
+@keyframes up { from { transform: translateY(50px); opacity: 0; } }
+.grab { width: 38px; height: 5px; border-radius: 3px; background: #D9DDE3; margin: 10px auto 0; }
+.sheet-in { padding: 14px 20px 20px; }
+.x { width: 34px; height: 34px; border-radius: 50%; background: var(--well); display: grid; place-items: center; color: var(--ink-2); flex: none; }
+.x svg { width: 14px; height: 14px; }
+.th-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.th-top h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.th-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 12px 0 14px; padding: 16px 18px; border-radius: 20px; background: linear-gradient(160deg, #F1F6FB, #FBFCFD); }
+.th-hero img { width: min(170px, 38vw); filter: drop-shadow(0 12px 14px rgba(18, 22, 27, .18)); }
+.th-hero .big b { font-size: 60px; }
+.th-hero .where { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+.th-hero .where.bad { color: var(--service); font-weight: 600; }
+.fc { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; padding: 14px; border-radius: 16px; background: var(--well); margin-bottom: 12px; }
+.fc b { display: block; font-size: 17px; font-weight: 700; }
+.fc span { font-size: 13px; color: var(--ink-2); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.m { padding: 14px; border-radius: 16px; border: 1px solid var(--line); }
+.m .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.m b { display: block; margin-top: 8px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.m b small { font-size: 13px; font-weight: 600; color: var(--ink-3); margin-left: 3px; letter-spacing: 0; }
+.m em { display: block; font-style: normal; font-size: 12px; margin-top: 4px; color: var(--ink-3); }
+.m em.warn { color: var(--watch); font-weight: 600; }
+.m em.bad { color: var(--service); font-weight: 600; }
+.costs { margin-top: 14px; }
+.costs h4, .sheet h4 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+.cbar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--well); }
+.cbar span { height: 100%; }
+.sheet-actions { display: flex; gap: 10px; margin-top: 16px; }
+.sheet-actions .btn { flex: 1; }
+.checks { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px; }
+.checks li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--well); font-weight: 600; font-size: 15px; }
+.checks svg { width: 22px; height: 22px; flex: none; }
+.hint { font-size: 13px; color: var(--ink-2); text-align: center; margin: 12px 0 0; }
+</style>
+<div class="scrim" id="tool-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="th-title"><div class="grab" aria-hidden="true"></div><div class="sheet-in" id="tool-body"></div></div>
+</div>
+<div class="scrim" id="rec-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rec-title">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-in">
+      <span class="chip service"><i></i>Print paused</span>
+      <h2 id="rec-title" style="margin:10px 0 4px;font-size:24px;font-weight:700">Toolhead couldn't latch</h2>
+      <p id="rec-why" class="muted" style="margin:0"></p>
+      <ul class="checks" id="rec-checks"></ul>
+      <div class="sheet-actions">
+        <button class="btn" id="rec-fix" hidden></button>
+        <button class="btn primary" id="rec-resume">Resume safely</button>
+      </div>
+      <p class="hint" id="rec-hint"></p>
+    </div>
+  </div>
+</div>
+
+<style>
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .device { position: static; }
+}
+@media (max-width: 520px) {
+  main, .nav { width: calc(100% - 20px); }
+  .device { padding: 16px 14px 14px; }
+  .big b { font-size: 46px; }
+  .readout { gap: 12px; padding: 14px; }
+  .readout h2 { font-size: 17px; }
+  .kpi { padding: 2px 10px; }
+  .kpi b { font-size: 19px; }
+  .kpi span { font-size: 12px; }
+  .heads { gap: 6px; }
+  .head { padding: 10px 4px; border-radius: 16px; }
+  .head .score { font-size: 20px; }
+  .sec { padding: 16px 14px; }
+  .fix .body { padding: 0 16px 16px; }
+  .th-hero .big b { font-size: 48px; }
+  .pin { width: 20px; height: 20px; font-size: 11px; box-shadow: 0 0 0 2px #fff, 0 4px 10px -3px color-mix(in oklab, var(--tone) 70%, transparent); }
+  .pin.on::after { inset: -6px; }
+}
+</style>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const GRADE = { healthy: "Healthy", watch: "Watch", service: "Service" };
+const PINS = [[27.6, 38.6], [35.3, 38.6], [42.9, 38.6], [50.6, 38.6]];
+const PARTS = { latch: ["Slow latch", "#7C5CFF"], retries: ["Retries", "var(--watch)"], errors: ["Failed swaps", "var(--service)"], contact: ["Contact drops", "#E3458F"], wear: ["Wear", "#A3AAB4"] };
+const I = {
+  chev: '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>',
+  down: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"/></svg>',
+  x: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg>',
+  play: '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>',
+  critical: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17.2v.1"/></svg>',
+  warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.2M12 16.3v.1"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3z"/></svg>',
+  good: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  ok: '<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="var(--healthy)"/><path d="M6.6 11.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  no: '<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="var(--service)"/><path d="M7.7 7.7l6.6 6.6M14.3 7.7l-6.6 6.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+};
+
+const ui = { tab: "device", chart: null, chartPinned: false, sheetTool: null, state: null, mode: "connecting", demo: null, frame: 0, playing: false, timer: null, fixed: false, dismissed: null, openFix: null };
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const hrs = (h) => (h < 10 ? fmt(h, 1) : fmt(h));
+const num = (id) => Number(id.slice(1));
+const ago = (s) => (s < 60 ? "Now" : s < 3600 ? `${Math.round(s / 60)} min` : `${hrs(s / 3600)} h`);
+
+function where(t) {
+  const l = t.live;
+  if (l.active && l.state === "ACTIVATE") return ["On the carriage", false];
+  if (l.state === "PARKED") return ["Docked", false];
+  if (l.grip === "detached") return ["Not seated", true];
+  if (l.grip === "pogo") return ["No contact", true];
+  return ["Swapping", false];
+}
+
+function due(t) {
+  const f = t.forecast;
+  if (!f) return ["Learning", "SnapSure needs about 40 swaps on this toolhead before it can forecast."];
+  if (f.reason === "now") return ["Service now", "Clean and check it before your next long print."];
+  const when = f.hours == null ? `${fmt(f.switches)} swaps` : f.hours < 1 ? "Under 1 printing hour" : `About ${hrs(f.hours)} printing hours`;
+  return [when, f.reason === "trend" ? `At its current decline it reaches the service line in about ${fmt(f.switches)} swaps.` : `Snapmaker's maintenance interval is due in ${fmt(f.switches)} swaps.`];
+}
+
+function story(s) {
+  const r = s.recovery;
+  const worst = [...s.tools].sort((a, b) => a.score - b.score)[0];
+  if (r.needed) return ["service", `${r.tool || "A toolhead"} couldn't latch`, "The print is paused. Reseat the toolhead, then resume safely."];
+  if (!worst) return ["watch", "Waiting for your U1", "Toolheads appear as soon as the printer reports in."];
+  const f = s.findings.find((x) => x.tools.includes(worst.id) && x.severity !== "info");
+  if (worst.grade === "service") return ["service", `${worst.id} needs service`, f ? `${f.title}. ${f.evidence}.` : `Health ${worst.score} of 100.`];
+  if (worst.grade === "watch") return ["watch", `Keep an eye on ${worst.id}`, f ? `${f.title}. ${f.evidence}.` : `Health ${worst.score} of 100.`];
+  return ["healthy", "All toolheads healthy", `${fmt(s.printer.swaps)} swaps watched without a problem.`];
+}
+
+function renderDevice(s) {
+  const ps = s.printer.state;
+  const stateTone = s.recovery.needed || ps === "paused" ? "service" : ps === "printing" ? "healthy" : "info";
+  const stateLabel = s.recovery.needed ? "Paused" : ps === "printing" ? "Printing" : ps === "complete" ? "Finished" : ps === "paused" ? "Paused" : !s.connected && ui.mode === "live" ? "Offline" : "Idle";
+  $("dev-state").className = `chip ${stateTone}`;
+  $("dev-state").innerHTML = `<i></i>${stateLabel}`;
+  $("dev-name").textContent = s.name;
+  $("dev-file").textContent = s.printer.file ? `${s.printer.file}${s.printer.active ? `, ${s.printer.active} active` : ""}` : "No print loaded";
+
+  const stage = $("stage");
+  let pins = stage.querySelectorAll(".pin");
+  if (pins.length !== s.tools.length) {
+    stage.querySelectorAll(".pin").forEach((p) => p.remove());
+    s.tools.forEach((t, i) => {
+      const b = document.createElement("button");
+      b.className = "pin";
+      b.style.left = `${PINS[i][0]}%`;
+      b.style.top = `${PINS[i][1]}%`;
+      b.textContent = num(t.id);
+      b.addEventListener("click", () => openTool(t.id));
+      stage.appendChild(b);
+    });
+    pins = stage.querySelectorAll(".pin");
+  }
+  s.tools.forEach((t, i) => {
+    const p = pins[i];
+    p.className = `pin ${t.grade}${t.grade !== "healthy" ? " on" : ""}`;
+    p.setAttribute("aria-label", `Toolhead ${num(t.id)}: ${GRADE[t.grade]}, health ${t.score}. Open details`);
+  });
+
+  const [tone, h, sub] = story(s);
+  const worst = Math.min(...s.tools.map((t) => t.score), 100);
+  $("readout").className = `readout ${tone}`;
+  $("big").textContent = s.tools.length ? worst : "—";
+  $("headline").textContent = h;
+  $("subline").textContent = sub;
+  const care = s.tools.filter((t) => t.grade !== "healthy").length;
+  $("kpis").innerHTML = [
+    [fmt(s.printer.swaps), "", "Swaps watched"],
+    [hrs(s.printer.print_hours), "h", "Printing"],
+    [care, `/${s.tools.length}`, "Need care"],
+  ].map(([v, u, l]) => `<div class="kpi"><b class="num">${v}<small>${u}</small></b><span>${l}</span></div>`).join("");
+
+  const heads = $("heads");
+  if (heads.children.length !== s.tools.length) {
+    heads.innerHTML = s.tools.map((t) => `<button class="head" data-id="${t.id}"></button>`).join("");
+    heads.querySelectorAll(".head").forEach((b) => b.addEventListener("click", () => openTool(b.dataset.id)));
+  }
+  s.tools.forEach((t, i) => {
+    const [w, bad] = where(t);
+    const b = heads.children[i];
+    b.className = `head ${t.grade}`;
+    b.setAttribute("aria-label", `Toolhead ${num(t.id)}: health ${t.score}, ${GRADE[t.grade]}, ${w}`);
+    b.innerHTML = `<div class="thumb"><img src="assets/u1-toolhead.webp" alt=""><span class="n">${num(t.id)}</span></div>
+      <div class="score num">${t.score}<small>/100</small></div>
+      <div class="bar"><span style="width:${t.score}%"></span></div>
+      <div class="g">${GRADE[t.grade]}</div><div class="w${bad ? " bad" : ""}">${w}</div>`;
+  });
+
+  const list = s.findings.slice(0, 3);
+  $("attention").innerHTML = list.length ? list.map((f) => `
+    <button class="row ${f.severity}" data-fix="${esc(f.id)}"><span class="ico">${I[f.severity]}</span><span><b>${esc(f.title)}</b><span class="s">${esc(f.evidence)}</span></span><span class="tool-chip">${esc(f.tools.join(", "))}</span>${I.chev}</button>`).join("") : `
+    <div class="row healthy" style="grid-template-columns:40px 1fr"><span class="ico">${I.good}</span><span><b>Nothing needs attention</b><span class="s">Every toolhead is latching cleanly.</span></span></div>`;
+  $("attention").querySelectorAll("[data-fix]").forEach((b) => b.addEventListener("click", () => { ui.openFix = b.dataset.fix; go("fixes"); }));
+
+  if (!ui.chartPinned || !s.tools.some((t) => t.id === ui.chart)) ui.chart = ([...s.tools].sort((a, b) => a.score - b.score)[0] || {}).id;
+  const pills = $("pills");
+  if (pills.children.length !== s.tools.length) {
+    pills.innerHTML = s.tools.map((t) => `<button class="pill" data-id="${t.id}">${t.id}</button>`).join("");
+    pills.querySelectorAll(".pill").forEach((b) => b.addEventListener("click", () => { ui.chart = b.dataset.id; ui.chartPinned = true; render(); }));
+  }
+  [...pills.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === ui.chart)));
+  const ct = s.tools.find((t) => t.id === ui.chart);
+  if (ct) {
+    const first = ct.trend[0] ?? ct.score;
+    const delta = Math.round(ct.score - first);
+    $("trend-now").textContent = ct.score;
+    $("trend-now").style.color = `var(--${ct.grade})`;
+    $("trend-note").textContent = `${delta === 0 ? "No change" : `${delta > 0 ? "+" : "−"}${Math.abs(delta)}`} across ${fmt(ct.trend_span)} swaps`;
+    drawTrend(ct);
+  }
+  $("latest").innerHTML = feed(s, 4);
+}
+
+function feed(s, n) {
+  if (!s.timeline.length) return '<li style="grid-template-columns:1fr"><span class="empty">Nothing unusual yet.</span></li>';
+  const tone = { error: "service", warn: "watch", ok: "healthy", info: "info" };
+  return s.timeline.slice(0, n).map((e) => `<li class="${tone[e.level] || ""}"><span class="d"></span><span><span class="who">${esc(e.tool || "U1")}</span>${esc(e.text)}</span><time>${ago(Math.max(0, s.now - e.t))}</time></li>`).join("");
+}
+
+const ro = new ResizeObserver(() => { const t = ui.state && ui.state.tools.find((x) => x.id === ui.chart); if (t) drawTrend(t); });
+ro.observe($("trend"));
+function drawTrend(t) {
+  const box = $("trend");
+  const W = box.clientWidth, H = box.clientHeight, pts = t.trend;
+  if (!W || pts.length < 2) { box.innerHTML = '<p class="empty">The trend appears after the first few swaps.</p>'; return; }
+  const x = (i) => (i / (pts.length - 1)) * W;
+  const y = (v) => 8 + (1 - v / 100) * (H - 16);
+  const line = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+  const tone = `var(--${t.grade})`;
+  const grid = [100, 85, 65, 40].map((v) => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 85 || v === 65 ? "#E3E7EC" : "#F0F2F5"}" ${v === 85 || v === 65 ? 'stroke-dasharray="4 5"' : ""}/>`).join("");
+  const cols = Array.from({ length: 13 }, (_, i) => `<line y1="0" y2="${H}" x1="${(i / 12) * W}" x2="${(i / 12) * W}" stroke="#F3F5F8"/>`).join("");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.id} health trend, now ${t.score}">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tone}" stop-opacity=".22"/><stop offset="1" stop-color="${tone}" stop-opacity="0"/></linearGradient></defs>
+    ${cols}${grid}
+    <path d="${line}L${W} ${H}L0 ${H}Z" fill="url(#tg)"/>
+    <path d="${line}" fill="none" stroke="${tone}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(pts.length - 1)}" cy="${y(pts[pts.length - 1])}" r="5" fill="${tone}" stroke="#fff" stroke-width="2.5"/>
+  </svg>`;
+}
+
+function openTool(id) {
+  ui.sheetTool = id;
+  ui.sheetFocus = document.activeElement;
+  renderTool(ui.state);
+  $("tool-sheet").hidden = false;
+  $("th-close").focus();
+}
+function closeTool() {
+  ui.sheetTool = null;
+  $("tool-sheet").hidden = true;
+  if (ui.sheetFocus) ui.sheetFocus.focus();
+}
+
+function renderTool(s) {
+  const t = s && s.tools.find((x) => x.id === ui.sheetTool);
+  if (!t) return;
+  const [w, bad] = where(t);
+  const [fb, ft] = due(t);
+  const drift = t.drift_pct;
+  const wear = Math.round((t.since_maintenance / t.maintenance_threshold) * 100);
+  const costs = Object.entries(t.parts).filter(([, v]) => v > 0.5);
+  const fix = s.findings.find((f) => f.tools.includes(t.id));
+  const canReset = ui.mode === "live" && wear >= 70;
+  $("tool-body").innerHTML = `
+    <div class="th-top"><h2 id="th-title">Toolhead ${num(t.id)}</h2><span style="display:flex;gap:8px;align-items:center"><span class="chip ${t.grade}"><i></i>${GRADE[t.grade]}</span><button class="x" id="th-close" aria-label="Close">${I.x}</button></span></div>
+    <div class="th-hero ${t.grade}">
+      <div><div class="big"><b class="num">${t.score}</b><span>/100</span></div><div class="where${bad ? " bad" : ""}">${w}</div></div>
+      <img src="assets/u1-toolhead.webp" alt="Snapmaker U1 toolhead">
+    </div>
+    <div class="fc ${t.forecast && t.forecast.reason === "now" ? "service" : "info"}"><span class="ico">${I.clock}</span><span><b>${esc(fb)}</b><span>${esc(ft)}</span></span></div>
+    <div class="grid2">
+      <div class="m"><div class="top">Latch time</div><b class="num">${t.settle_s ?? "—"}<small>s</small></b><em class="${drift >= 100 ? "bad" : drift >= 35 ? "warn" : ""}">${t.baseline_s == null ? "Learning baseline" : drift >= 35 ? `${drift}% slower than ${t.baseline_s} s` : `Baseline ${t.baseline_s} s`}</em></div>
+      <div class="m"><div class="top">Retries</div><b class="num">${fmt(t.retries_per_k, 1)}<small>/1k swaps</small></b><em class="${t.retries_per_k >= 5 ? "bad" : t.retries_per_k >= 2 ? "warn" : ""}">${t.retries_per_k >= 2 ? "Above a healthy U1" : "Normal"}</em></div>
+      <div class="m"><div class="top">Contact drops</div><b class="num">${fmt(t.glitches_per_h, 1)}<small>/hour</small></b><em class="${t.glitches_per_h >= 3 ? "bad" : t.glitches_per_h >= 0.5 ? "warn" : ""}">${t.glitches} in total</em></div>
+      <div class="m"><div class="top">Since service</div><b class="num">${fmt(t.since_maintenance)}<small>swaps</small></b><em class="${wear >= 85 ? "warn" : ""}">${wear}% of ${fmt(t.maintenance_threshold)}</em></div>
+    </div>
+    <div class="costs"><h4>What's costing points</h4>${costs.length ? `<div class="cbar">${costs.map(([k, v]) => `<span style="width:${v}%;background:${PARTS[k][1]}"></span>`).join("")}</div><div class="legend">${costs.map(([k, v]) => `<span><i style="background:${PARTS[k][1]}"></i>${PARTS[k][0]} −${Math.round(v)}</span>`).join("")}</div>` : '<p class="empty">Nothing. This toolhead is in perfect shape.</p>'}</div>
+    <div class="sheet-actions">
+      ${fix ? `<button class="btn primary" id="th-fix">How to fix it</button>` : ""}
+      ${canReset ? `<button class="btn" id="th-reset">Mark maintenance done</button>` : ""}
+      ${!fix && !canReset ? `<button class="btn" id="th-done">Done</button>` : ""}
+    </div>`;
+  $("th-close").addEventListener("click", closeTool);
+  if (fix) $("th-fix").addEventListener("click", () => { closeTool(); ui.openFix = fix.id; go("fixes"); });
+  if (canReset) $("th-reset").addEventListener("click", () => act("reset-maintenance", $("th-reset")));
+  if ($("th-done")) $("th-done").addEventListener("click", closeTool);
+}
+
+function renderFixes(s) {
+  const open = new Set([...document.querySelectorAll("#fixes details[open]")].map((d) => d.dataset.id));
+  if (ui.openFix) { open.add(ui.openFix); }
+  const urgent = s.findings.filter((f) => f.severity !== "info").length;
+  $("fix-count").hidden = !urgent;
+  $("fix-count").textContent = urgent;
+  $("fixes").innerHTML = s.findings.length ? s.findings.map((f) => `
+    <details class="card fix ${f.severity}" data-id="${esc(f.id)}" ${open.has(f.id) ? "open" : ""}>
+      <summary><span class="ico">${I[f.severity]}</span><span><h3>${esc(f.title)}</h3><p class="s">${esc(f.evidence)}</p><span class="tools">${f.tools.map((x) => `<span class="tool-chip">${esc(x)}</span>`).join("")}</span></span><span class="tog">${I.down}</span></summary>
+      <div class="body"><p>${esc(f.cause)}</p><ol class="steps">${f.steps.map((x) => `<li><span>${esc(x)}</span></li>`).join("")}</ol><a class="btn" href="${esc(f.link)}" target="_blank" rel="noopener">Open the Snapmaker Wiki guide</a></div>
+    </details>`).join("") : `<div class="card fix"><div class="row healthy" style="grid-template-columns:40px 1fr;padding:18px"><span class="ico">${I.good}</span><span><b>Nothing to fix</b><span class="s">Every toolhead is latching cleanly.</span></span></div></div>`;
+  if (ui.openFix && ui.tab === "fixes") {
+    const el = document.querySelector(`#fixes details[data-id="${CSS.escape(ui.openFix)}"]`);
+    if (el) el.scrollIntoView({ block: "center" });
+    ui.openFix = null;
+  }
+}
+
+function renderRecovery(s) {
+  const r = s.recovery;
+  const show = r.needed && ui.dismissed !== s.now;
+  const was = $("rec-sheet").hidden;
+  $("rec-sheet").hidden = !show;
+  if (!show) return;
+  const checks = r.checks.map((c) => ({ ...c, ok: c.ok || (ui.mode === "demo" && ui.fixed && c.tool === r.tool) }));
+  const ready = checks.every((c) => c.ok);
+  $("rec-title").textContent = `${r.tool ? `Toolhead ${num(r.tool)}` : "A toolhead"} couldn't latch`;
+  $("rec-why").textContent = r.reason ? `The printer paused and reported: ${r.reason.replace(/\.$/, "")}.` : "A tool change didn't complete, so the printer paused.";
+  $("rec-checks").innerHTML = checks.map((c) => `<li>${c.ok ? I.ok : I.no}<span>${esc(c.ok && ui.fixed && c.tool === r.tool ? `${c.tool} on its dock` : c.label)}</span></li>`).join("");
+  const fix = $("rec-fix");
+  fix.hidden = !(ui.mode === "demo" && !ui.fixed);
+  fix.textContent = `Reseat ${r.tool}`;
+  $("rec-resume").disabled = !ready;
+  $("rec-hint").textContent = ready ? "Every toolhead is seated. The printer checks the docks again before resuming." : "Slide the toolhead back onto its dock. This list updates by itself.";
+  if (was) (fix.hidden ? $("rec-resume") : fix).focus();
+}
+
+function render() {
+  const s = ui.state;
+  if (!s) return;
+  const ps = s.printer.state;
+  const label = ui.mode === "demo" ? "Demo" : !s.connected ? "Offline" : ps === "paused" ? "Paused" : "Live";
+  const dot = ui.mode === "demo" ? "demo" : !s.connected ? "" : ps === "paused" ? "paused" : "live";
+  $("conn").innerHTML = `<span class="dot ${dot}"></span><span>${label}</span>`;
+  renderDevice(s);
+  renderFixes(s);
+  if (ui.tab === "activity") $("feed").innerHTML = feed(s, 80);
+  if (ui.sheetTool && !$("tool-sheet").hidden) { const f = document.activeElement && document.activeElement.id; renderTool(s); if (f && $(f)) $(f).focus(); }
+  renderRecovery(s);
+}
+
+function go(tab) {
+  if (location.hash !== `#${tab}`) location.hash = tab;
+  else show(tab);
+}
+function show(tab) {
+  const tabs = ["device", "fixes", "activity"];
+  ui.tab = tabs.includes(tab) ? tab : "device";
+  tabs.forEach((t) => { $(`view-${t}`).hidden = t !== ui.tab; });
+  document.querySelectorAll(".tabs a").forEach((a) => (a.dataset.tab === ui.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  if (!ui.openFix) scrollTo({ top: 0, behavior: "instant" });
+  render();
+}
+
+async function act(name, button) {
+  if (button) button.disabled = true;
+  try {
+    const res = await fetch(`api/actions/${name}`, { method: "POST" });
+    const body = await res.json();
+    if (!body.ok) throw new Error(body.error);
+  } catch (err) {
+    $("rec-hint").textContent = `Couldn't send the command: ${err.message}`;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function showFrame(i) {
+  const frames = ui.demo.frames;
+  ui.frame = Math.max(0, Math.min(frames.length - 1, i));
+  const f = frames[ui.frame];
+  if (f.tag !== "fault") ui.fixed = false;
+  ui.state = f;
+  $("scrub").value = ui.frame;
+  $("clock").textContent = `${hrs(f.printer.print_hours)} of ${hrs(frames[frames.length - 1].printer.print_hours)} h`;
+  render();
+}
+function setPlaying(on) {
+  ui.playing = on;
+  $("play").innerHTML = on ? I.pause : I.play;
+  $("play").setAttribute("aria-label", on ? "Pause replay" : "Play replay");
+  clearInterval(ui.timer);
+  if (!on) return;
+  ui.timer = setInterval(() => {
+    const frames = ui.demo.frames;
+    if (frames[ui.frame].tag === "fault" || ui.frame >= frames.length - 1) return setPlaying(false);
+    showFrame(ui.frame + 1);
+  }, 1200);
+}
+function startDemo(data) {
+  ui.mode = "demo";
+  ui.demo = data;
+  $("player").hidden = false;
+  $("scrub").max = data.frames.length - 1;
+  $("scrub").addEventListener("input", (e) => { setPlaying(false); showFrame(Number(e.target.value)); });
+  $("play").addEventListener("click", () => { if (!ui.playing && ui.frame >= ui.demo.frames.length - 1) showFrame(0); setPlaying(!ui.playing); });
+  $("footnote").textContent = "Demo recorded from the SnapSure U1 digital twin. SnapSure is unofficial and not affiliated with Snapmaker.";
+  showFrame(0);
+  setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function startLive() {
+  ui.mode = "live";
+  const url = new URL("api/live", location.href);
+  url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  const ws = new WebSocket(url);
+  ws.onmessage = (e) => { ui.state = JSON.parse(e.data); render(); };
+  ws.onclose = () => { if (ui.state) { ui.state.connected = false; render(); } setTimeout(startLive, 2000); };
+}
+
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+$("tool-sheet").addEventListener("click", (e) => { if (e.target === $("tool-sheet")) closeTool(); });
+$("rec-sheet").addEventListener("click", (e) => { if (e.target === $("rec-sheet")) { ui.dismissed = ui.state.now; render(); } });
+$("rec-fix").addEventListener("click", () => { ui.fixed = true; render(); $("rec-resume").focus(); });
+$("rec-resume").addEventListener("click", () => { if (ui.mode === "demo") { ui.fixed = false; showFrame(ui.frame + 1); setPlaying(true); } else act("resume", $("rec-resume")); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!$("tool-sheet").hidden) closeTool();
+  else if (!$("rec-sheet").hidden) { ui.dismissed = ui.state.now; render(); }
+});
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+window.snapsure = { showFrame, setPlaying, openTool };
+
+show(location.hash.slice(1));
+(async () => {
+  if (window.SNAPSURE_DEMO) return startDemo(window.SNAPSURE_DEMO);
+  try {
+    const res = await fetch("api/state", { cache: "no-store" });
+    if (res.ok && (res.headers.get("content-type") || "").includes("json")) { ui.state = await res.json(); render(); return startLive(); }
+  } catch {}
+  try { startDemo(await (await fetch("demo.json")).json()); }
+  catch { $("headline").textContent = "Couldn't reach SnapSure"; $("subline").textContent = "Start it with: snapsure run --printer <your U1's address>"; }
+})();
+}
+</script>
+</body>
+</html>
