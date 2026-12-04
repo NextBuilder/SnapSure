@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in SnapSure is not working as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `snapsure twin --scenario story`
+        2. Open the app
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Where SnapSure was running
+      options:
+        - Connected to a real Snapmaker U1
+        - Digital twin
+        - Demo page
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: SnapSure 0.1.0, Python 3.12, U1 firmware 1.0.0
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: text
