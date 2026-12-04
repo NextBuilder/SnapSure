@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/hero.png" alt="SnapSure showing a Snapmaker U1 whose second toolhead needs service" width="100%">
+  <img src=".github/assets/hero.png" alt="SnapSure: tool-change health for the Snapmaker U1, shown on desktop and phone" width="100%">
 </p>
 
 <p align="center">
@@ -103,15 +103,7 @@ This plays a 13-hour, four-colour print in which one toolhead's latch slowly wea
 
 ## How it works
 
-```mermaid
-flowchart LR
-  U1["Snapmaker U1<br/>Klipper + Moonraker"] -- "dock pins and swap counters" --> T
-  subgraph Core["SnapSure Core"]
-    T[Tracker] --> H[Health model] --> D[Diagnosis]
-  end
-  Core -- "live state" --> App["SnapSure App"]
-  App -- "Resume safely" --> Core -- "SNAPSURE_SAFE_RESUME" --> U1
-```
+<img src=".github/assets/how.png" alt="The Snapmaker U1 sends dock signals to SnapSure Core, which tracks swaps, scores each toolhead and names the fix, then shows live health in the SnapSure App" width="100%">
 
 Every U1 toolhead reports whether it is on its dock or on the carriage, through three sensor pins, plus lifetime counts of swaps, retries and errors. SnapSure measures how long each toolhead takes to settle during every swap, learns that toolhead's own normal, and watches for drift, retries and contact drops. The full model, every threshold and where each number comes from are in [How SnapSure works](docs/how-it-works.md).
 
@@ -168,7 +160,11 @@ pytest
 
 SnapSure reads data published by Snapmaker's open-source U1 firmware ([u1-klipper](https://github.com/Snapmaker/u1-klipper), [u1-moonraker](https://github.com/Snapmaker/u1-moonraker)) and links fixes to the [Snapmaker Wiki](https://wiki.snapmaker.com/en/snapmaker_u1). Snapmaker U1 product images in `snapsure/web/assets` and `.github/assets` are © Snapmaker and used with permission; they are not covered by this project's license.
 
-Found a security problem? Please report it privately, as described in the [security policy](SECURITY.md).
+<br>
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome. See the [contributing guide](CONTRIBUTING.md) to get set up. Found a security problem? Please report it privately, as described in the [security policy](SECURITY.md).
 
 <br>
 
