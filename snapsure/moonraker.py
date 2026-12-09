@@ -4,10 +4,12 @@ import json
 import logging
 import re
 import time
+from urllib.parse import quote
 
 import aiohttp
 
 from .model import TOOLS
+from .preflight import Scanner
 
 log = logging.getLogger("snapsure.moonraker")
 
@@ -20,13 +22,44 @@ WATCH = {
 
 
 class Moonraker:
-    def __init__(self, engine, host, port=7125, retry=3.0):
+    def __init__(self, engine, host=None, port=7125, retry=3.0):
         self.engine = engine
-        self.url = f"ws://{host}:{port}/websocket"
         self.retry = retry
         self.ids = itertools.count(1)
         self.waiting = {}
         self.ws = None
+        self.changed = asyncio.Event()
+        self.target(host, port)
+
+    def target(self, host, port=7125):
+        self.host = host
+        self.port = port
+        self.base = f"http://{host}:{port}" if host else None
+        self.url = f"ws://{host}:{port}/websocket" if host else None
+        self.changed.set()
+        if self.ws is not None and not self.ws.closed:
+            asyncio.ensure_future(self.ws.close())
+
+    @property
+    def connected(self):
+        return self.ws is not None and not self.ws.closed
+
+    async def files(self):
+        result = await self.call("server.files.list", {"root": "gcodes"})
+        items = [f for f in result if str(f.get("path", "")).lower().endswith((".gcode", ".gco", ".g"))]
+        return sorted(items, key=lambda f: f.get("modified", 0), reverse=True)
+
+    async def plan(self, name):
+        if not self.base:
+            raise ConnectionError("Printer is not connected")
+        scanner = Scanner()
+        timeout = aiohttp.ClientTimeout(total=300, sock_read=30)
+        async with aiohttp.ClientSession(timeout=timeout) as session, session.get(f"{self.base}/server/files/gcodes/{quote(name)}") as res:
+            if res.status != 200:
+                raise FileNotFoundError(f"The printer couldn't send {name}")
+            async for line in res.content:
+                scanner.feed(line)
+        return scanner.plan(name)
 
     async def call(self, method, params=None, timeout=10.0):
         if self.ws is None or self.ws.closed:
@@ -46,6 +79,10 @@ class Moonraker:
     async def run(self):
         async with aiohttp.ClientSession() as session:
             while True:
+                self.changed.clear()
+                if not self.url:
+                    await self.changed.wait()
+                    continue
                 try:
                     async with session.ws_connect(self.url, heartbeat=20) as ws:
                         self.ws = ws
@@ -57,7 +94,11 @@ class Moonraker:
                 finally:
                     self.ws = None
                     self._set_connected(False)
-                await asyncio.sleep(self.retry)
+                if not self.changed.is_set():
+                    try:
+                        await asyncio.wait_for(self.changed.wait(), self.retry)
+                    except asyncio.TimeoutError:
+                        pass
 
     async def _subscribe(self):
         listing = await self.call("printer.objects.list")

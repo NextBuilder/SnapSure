@@ -1,5 +1,6 @@
 import asyncio
 import json
+import time
 
 from aiohttp import WSMsgType, web
 
@@ -17,6 +18,13 @@ class TwinPrinter:
         self.swaps = swaps
         self.sim = Simulator(scenario, seed, swaps)
         self.sockets = set()
+        self.files = {}
+        self.created = time.time()
+
+    def gcode(self, name):
+        if name not in self.files and name == self.sim.status["print_stats"]["filename"]:
+            self.files[name] = self.sim.gcode()
+        return self.files.get(name)
 
     def objects(self):
         return list(self.sim.status)
@@ -41,6 +49,7 @@ class TwinPrinter:
             self.seed += 1
             status = self.sim.status
             self.sim = Simulator(self.scenario, self.seed, self.swaps)
+            self.files = {}
             self.sim.t = last + 60
             for name in self.sim.status:
                 if name.startswith("extruder"):
@@ -53,6 +62,10 @@ class TwinPrinter:
             return {"klippy_connected": True, "klippy_state": "ready", "moonraker_version": "snapsure-twin"}
         if method == "printer.info":
             return {"state": "ready", "hostname": "u1-digital-twin", "software_version": "twin"}
+        if method == "server.files.list":
+            name = self.sim.status["print_stats"]["filename"]
+            text = self.gcode(name) or ""
+            return [{"path": name, "modified": self.created, "size": len(text)}]
         if method == "printer.objects.list":
             return {"objects": self.objects()}
         if method in ("printer.objects.subscribe", "printer.objects.query"):
@@ -91,6 +104,18 @@ class TwinPrinter:
 def create_twin(printer):
     app = web.Application()
     app.router.add_get("/websocket", printer.websocket)
+
+    async def info(request):
+        return web.json_response({"result": printer.handle("printer.info", {})})
+
+    async def download(request):
+        text = printer.gcode(request.match_info["name"])
+        if text is None:
+            raise web.HTTPNotFound()
+        return web.Response(text=text, content_type="text/plain")
+
+    app.router.add_get("/printer/info", info)
+    app.router.add_get("/server/files/gcodes/{name}", download)
 
     async def start(app):
         app[SIM] = asyncio.create_task(printer.run())

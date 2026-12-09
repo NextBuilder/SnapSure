@@ -38,6 +38,7 @@ class ToolHealth:
         self.firmware = {}
         self.score = 100.0
         self.parts = {}
+        self.service_mark = 0
 
     def add_switch(self, settle, retries, errors):
         self.switches += 1
@@ -61,6 +62,18 @@ class ToolHealth:
 
     def add_fault(self):
         self.faults += 1
+        self.refresh()
+
+    def serviced(self, kind):
+        if kind in ("latch", "full"):
+            self.settles.clear()
+            self.involvements.clear()
+        if kind in ("contacts", "full"):
+            self.glitches.clear()
+        if kind == "full":
+            self.service_mark = self.firmware.get("switch_count", 0)
+        if kind != "reseat":
+            self.scores.clear()
         self.refresh()
 
     def _rate(self, index, key):
@@ -96,7 +109,8 @@ class ToolHealth:
         return recent / min(hours, 10)
 
     def since_maintenance(self):
-        return max(0, self.firmware.get("switch_count", 0) - self.firmware.get("last_maintenance_count", 0))
+        last = max(self.firmware.get("last_maintenance_count", 0), self.service_mark)
+        return max(0, self.firmware.get("switch_count", 0) - last)
 
     def wear(self):
         return self.since_maintenance() / MAINTENANCE_THRESHOLD
@@ -148,6 +162,7 @@ class ToolHealth:
             "errors": self.errors,
             "faults": self.faults,
             "glitch_total": self.glitch_total,
+            "service_mark": self.service_mark,
         }
 
     def restore(self, data):
@@ -158,7 +173,7 @@ class ToolHealth:
         self.glitches.extend(data.get("glitches", []))
         self.scores.extend(data.get("scores", []))
         self.history.extend(data.get("history", []))
-        for key in ("switches", "retries", "errors", "faults", "glitch_total"):
+        for key in ("switches", "retries", "errors", "faults", "glitch_total", "service_mark"):
             setattr(self, key, data.get(key, 0))
         self.refresh()
 
