@@ -82,6 +82,9 @@ a { color: var(--blue); text-decoration: none; }
 .conn .dot.live { background: var(--healthy); box-shadow: 0 0 0 4px color-mix(in oklab, var(--healthy) 20%, transparent); }
 .conn .dot.demo { background: var(--blue); }
 .conn .dot.paused { background: var(--watch); }
+.nav-btn { width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--well); display: grid; place-items: center; color: var(--ink-2); transition: transform .12s; }
+.nav-btn:active { transform: scale(.94); }
+.nav-btn svg { width: 20px; height: 20px; }
 main { width: min(1160px, calc(100% - 24px)); margin: 0 auto; padding: 18px 0 calc(160px + var(--sab)); }
 .view[hidden] { display: none; }
 .view { animation: in .3s ease both; }
@@ -90,6 +93,7 @@ main { width: min(1160px, calc(100% - 24px)); margin: 0 auto; padding: 18px 0 ca
 <header class="nav glass">
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--blue)"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="42 15" stroke-linecap="round" transform="rotate(-50 16 16)"/><path d="M12 16.4l2.7 2.7 5.3-5.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>SnapSure</div>
   <div class="conn" id="conn"><span class="dot"></span><span>Connecting</span></div>
+  <button class="nav-btn" id="open-settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
 <main>
@@ -119,6 +123,12 @@ main { width: min(1160px, calc(100% - 24px)); margin: 0 auto; padding: 18px 0 ca
 .kpi b small { font-size: 13px; font-weight: 600; color: var(--ink-3); margin-left: 2px; }
 .kpi span { font-size: 13px; color: var(--ink-2); }
 .sec { padding: 18px; }
+.pf { display: grid; grid-template-columns: 36px minmax(0, 1fr) 16px; gap: 12px; align-items: center; width: 100%; margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: var(--well); transition: transform .12s; }
+.pf:active { transform: scale(.99); }
+.pf .ico { width: 36px; height: 36px; border-radius: 11px; }
+.pf b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.pf span.s { display: block; font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf .chev { color: var(--ink-3); width: 16px; height: 16px; }
 .sec-h { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 14px; }
 .sec-h h3 { margin: 0; font-size: 17px; font-weight: 700; }
 .more { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 4px 2px; }
@@ -140,6 +150,7 @@ main { width: min(1160px, calc(100% - 24px)); margin: 0 auto; padding: 18px 0 ca
 .rows { display: grid; }
 .row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 16px; gap: 12px; align-items: center; padding: 12px 4px; border-top: 1px solid var(--line); transition: opacity .15s; }
 button.row:active { opacity: .55; }
+button.row, .pick, .opt { width: 100%; }
 .row:first-child { border-top: 0; padding-top: 2px; }
 .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--tone); background: color-mix(in oklab, var(--tone) 12%, white); }
 .ico svg { width: 20px; height: 20px; }
@@ -178,6 +189,7 @@ button.row:active { opacity: .55; }
         <div><h2 id="headline">Checking your toolheads</h2><p id="subline">SnapSure watches every tool change and warns you before a toolhead fails.</p></div>
       </div>
       <div class="kpis" id="kpis"></div>
+      <button class="pf" id="pf" hidden></button>
     </article>
 
     <div class="stack">
@@ -230,6 +242,49 @@ button.row:active { opacity: .55; }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .all-feed { padding: 18px; }
 </style>
+<style>
+.drop { position: relative; display: grid; justify-items: center; gap: 4px; padding: 30px 18px 26px; border-radius: 20px; border: 2px dashed #D3DAE3; background: var(--well); text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+.drop.over, .drop:focus-within { border-color: var(--blue); background: color-mix(in oklab, var(--blue) 5%, white); }
+.drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.drop-ico { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; margin-bottom: 8px; color: var(--blue); background: color-mix(in oklab, var(--blue) 11%, white); }
+.drop-ico svg { width: 28px; height: 28px; }
+.drop b { font-size: 17px; font-weight: 700; }
+.drop .s { font-size: 14px; color: var(--ink-2); max-width: 36ch; }
+.list-h { margin: 20px 2px 6px; font-size: 15px; font-weight: 700; }
+.reading { display: grid; gap: 10px; padding: 18px; }
+.reading b { font-size: 15px; font-weight: 600; }
+.track { height: 6px; border-radius: 3px; background: #E8EBEF; overflow: hidden; }
+.track span { display: block; height: 100%; border-radius: 3px; background: var(--tone, var(--blue)); transition: width .3s; }
+.res { margin-top: 16px; }
+.verdict { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px; border-radius: 18px; background: color-mix(in oklab, var(--tone) 9%, white); }
+.vico { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--tone); box-shadow: 0 8px 18px -8px var(--tone); }
+.vico svg { width: 26px; height: 26px; }
+.verdict h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+.verdict p { margin: 3px 0 0; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.res .kpis { margin: 16px 0 6px; }
+.trow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px 2px; border-top: 1px solid var(--line); }
+.trow:first-child { border-top: 0; }
+.mini { position: relative; width: 44px; height: 44px; border-radius: 13px; background: var(--well); display: grid; place-items: center; }
+.mini img { width: 34px; height: 34px; object-fit: contain; }
+.mini .n { position: absolute; left: -4px; top: -4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; background: var(--tone); box-shadow: 0 0 0 2px #fff; }
+.trow b { display: block; font-size: 15px; font-weight: 600; }
+.trow span.s { display: block; font-size: 13px; color: var(--ink-2); line-height: 1.35; margin-top: 1px; }
+.trow .track { margin-top: 8px; }
+.trow.unused { opacity: .55; }
+</style>
+<section class="view narrow" id="view-check" hidden aria-labelledby="check-h">
+  <div class="page-h"><h1 id="check-h">Print check</h1><p>Before a long print, see whether every toolhead will make it to the end.</p></div>
+  <div class="card sec">
+    <label class="drop" id="drop">
+      <input type="file" id="gfile" accept=".gcode,.gco,.g,text/x-gcode">
+      <span class="drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14.5l2.2 2.2L15.5 12"/></svg></span>
+      <b>Choose a G-code file</b>
+      <span class="s">or drop it here. It's read on this device and never uploaded.</span>
+    </label>
+    <div id="check-files"></div>
+  </div>
+  <div id="check-out" aria-live="polite"></div>
+</section>
 <section class="view narrow" id="view-fixes" hidden aria-labelledby="fixes-h">
   <div class="page-h"><h1 id="fixes-h">Fixes</h1><p>Ranked by urgency, with the matching Snapmaker Wiki guide.</p></div>
   <div class="fixes" id="fixes"></div>
@@ -237,6 +292,45 @@ button.row:active { opacity: .55; }
 <section class="view narrow" id="view-activity" hidden aria-labelledby="act-h">
   <div class="page-h"><h1 id="act-h">Activity</h1><p>Only the swaps worth knowing about.</p></div>
   <div class="card all-feed"><ul class="feed" id="feed"></ul></div>
+</section>
+
+<style>
+.setup { display: grid; justify-items: center; text-align: center; padding: 34px 22px 26px; margin-top: 6vh; }
+.setup-logo svg { width: 72px; height: 72px; filter: drop-shadow(0 12px 20px rgba(31, 111, 255, .3)); }
+.setup h1 { margin: 18px 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.setup > p { margin: 0 0 22px; color: var(--ink-2); max-width: 40ch; }
+.wide { width: min(100%, 360px); }
+.found { display: grid; gap: 8px; width: min(100%, 360px); margin-top: 12px; }
+.found:empty { display: none; }
+.pick { display: grid; grid-template-columns: 40px minmax(0, 1fr) 16px; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--well); text-align: left; }
+.pick b { display: block; font-size: 15px; font-weight: 600; }
+.pick span.s { font-size: 13px; color: var(--ink-2); }
+.pick .chev { color: var(--ink-3); width: 16px; height: 16px; }
+.or { width: min(100%, 360px); margin: 22px 0 0; text-align: left; }
+.field { display: grid; gap: 6px; text-align: left; }
+.field + .field { margin-top: 12px; }
+.field label, .field .lbl { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.inp { width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid #DEE3E9; background: #fff; font: inherit; font-size: 16px; color: var(--ink); }
+.inp:focus { outline: 2px solid var(--blue); outline-offset: 0; border-color: transparent; }
+.inp:disabled { background: var(--well); color: var(--ink-2); }
+.inline { display: flex; gap: 8px; }
+.inline .inp { flex: 1; }
+.msg { min-height: 20px; margin: 8px 0 0; font-size: 13px; color: var(--ink-2); text-align: left; }
+.msg.bad { color: var(--service); font-weight: 600; }
+.msg.good { color: var(--healthy); font-weight: 600; }
+</style>
+<section class="view narrow" id="view-setup" hidden aria-labelledby="setup-h">
+  <div class="card setup">
+    <div class="setup-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="var(--blue)"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="42 15" stroke-linecap="round" transform="rotate(-50 16 16)"/><path d="M12 16.4l2.7 2.7 5.3-5.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1 id="setup-h">Connect your Snapmaker U1</h1>
+    <p>SnapSure is running. Tell it where your printer is and it starts watching every tool change.</p>
+    <button class="btn primary wide" id="su-find">Find my U1</button>
+    <div class="found" id="su-found"></div>
+    <form class="or" id="su-form">
+      <div class="field"><label for="su-addr">Or type its IP address</label><div class="inline"><input class="inp" id="su-addr" inputmode="decimal" placeholder="192.168.1.50" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">Connect</button></div></div>
+      <p class="msg" id="su-msg">You'll find it on the U1's touchscreen, in its network settings.</p>
+    </form>
+  </div>
 </section>
 
 <style>
@@ -257,13 +351,14 @@ button.row:active { opacity: .55; }
 .play svg { width: 14px; height: 14px; }
 .player input { flex: 1; accent-color: var(--blue); }
 .player .clock { font-size: 13px; color: var(--ink-2); white-space: nowrap; font-weight: 500; }
-.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(330px, 100%); padding: 6px; border-radius: 22px; }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(420px, 100%); padding: 6px; border-radius: 22px; }
 .tabs a { position: relative; display: grid; justify-items: center; gap: 2px; padding: 7px 4px 6px; border-radius: 16px; color: var(--ink-3); font-size: 11.5px; font-weight: 600; transition: color .2s, background .25s; }
 .tabs a svg { width: 22px; height: 22px; }
 .tabs a:active { transform: scale(.94); }
 .tabs a[aria-current="page"] { color: var(--blue); background: color-mix(in oklab, var(--blue) 10%, white); }
 .badge { position: absolute; top: 3px; left: calc(50% + 7px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--service); color: #fff; font-size: 11px; line-height: 17px; text-align: center; }
 .badge[hidden] { display: none; }
+body.in-setup .dock { display: none; }
 </style>
 <div class="dock">
   <div class="player glass" id="player" hidden>
@@ -273,6 +368,7 @@ button.row:active { opacity: .55; }
   </div>
   <nav class="tabs glass" aria-label="Sections">
     <a href="#device" data-tab="device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M4 9h16M9 3.5V9M15 3.5V9"/><path d="M8.5 13.5h7"/></svg>Device</a>
+    <a href="#check" data-tab="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14.5l2.2 2.2L15.5 12"/></svg>Check</a>
     <a href="#fixes" data-tab="fixes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5L17 4l3 3-2.5 2.5"/></svg>Fixes<span class="badge" id="fix-count" hidden></span></a>
     <a href="#activity" data-tab="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6H21"/></svg>Activity</a>
   </nav>
@@ -316,6 +412,51 @@ button.row:active { opacity: .55; }
 .checks svg { width: 22px; height: 22px; flex: none; }
 .hint { font-size: 13px; color: var(--ink-2); text-align: center; margin: 12px 0 0; }
 </style>
+<style>
+.group { display: grid; padding: 2px 16px; border-radius: 18px; background: var(--well); margin: 8px 0 6px; }
+.li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; border-top: 1px solid #E8EBEF; font-size: 15px; }
+.li:first-child { border-top: 0; }
+.li > span:first-child { display: grid; }
+.li small { font-size: 13px; color: var(--ink-2); }
+.set-h { margin: 22px 2px 4px; font-size: 17px; font-weight: 700; }
+.set-p { margin: 0 2px 10px; font-size: 14px; color: var(--ink-2); }
+.sw { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 50px; height: 30px; margin: 0; border-radius: 15px; background: #D5DAE1; cursor: pointer; transition: background .2s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(18, 22, 27, .25); transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+.sw:checked { background: var(--healthy); }
+.sw:checked::after { transform: translateX(20px); }
+.sw:disabled { opacity: .5; }
+.steps-mini { margin: 0 0 12px; padding: 0 0 0 20px; font-size: 14px; color: var(--ink-2); }
+.steps-mini li + li { margin-top: 4px; }
+.note { padding: 14px 16px; border-radius: 16px; background: color-mix(in oklab, var(--blue) 8%, white); font-size: 14px; color: var(--ink); margin: 12px 0 4px; }
+.adv summary { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 8px 2px; cursor: pointer; }
+.opts { display: grid; gap: 8px; margin: 12px 0 4px; }
+.opt { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; background: var(--well); text-align: left; transition: transform .12s; }
+.opt:active { transform: scale(.99); }
+.opt b { display: block; font-size: 15px; font-weight: 600; }
+.opt span.s { display: block; font-size: 13px; color: var(--ink-2); line-height: 1.35; }
+.svc { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.svc:first-of-type { border-top: 0; }
+.svc .ico { width: 36px; height: 36px; border-radius: 11px; }
+.svc b { display: block; font-size: 15px; font-weight: 600; }
+.svc span.s { display: block; font-size: 13px; color: var(--ink-2); }
+.svc .track { margin-top: 7px; max-width: 220px; }
+.maint { margin-top: 16px; }
+.toast { position: fixed; left: 50%; top: max(10px, var(--sat)); z-index: 70; width: min(400px, calc(100% - 20px)); display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 2px 12px; padding: 12px 14px; border-radius: 22px; text-align: left; transform: translateX(-50%); animation: drop .5s cubic-bezier(.2, .8, .2, 1) both; }
+.toast[hidden] { display: none; }
+.toast .app { grid-row: span 3; width: 38px; height: 38px; }
+.toast .app svg { width: 38px; height: 38px; display: block; }
+.toast .top { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); font-weight: 500; }
+.toast b { font-size: 15px; font-weight: 700; line-height: 1.3; }
+.toast p { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.35; }
+@keyframes drop { from { transform: translate(-50%, -28px); opacity: 0; } }
+</style>
+<button class="toast glass" id="toast" hidden></button>
+<div class="scrim" id="set-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="set-title"><div class="grab" aria-hidden="true"></div><div class="sheet-in" id="set-body"></div></div>
+</div>
+<div class="scrim" id="done-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="done-title"><div class="grab" aria-hidden="true"></div><div class="sheet-in" id="done-body"></div></div>
+</div>
 <div class="scrim" id="tool-sheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="th-title"><div class="grab" aria-hidden="true"></div><div class="sheet-in" id="tool-body"></div></div>
 </div>
@@ -382,7 +523,7 @@ const I = {
   no: '<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="var(--service)"/><path d="M7.7 7.7l6.6 6.6M14.3 7.7l-6.6 6.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
 };
 
-const ui = { tab: "device", chart: null, chartPinned: false, sheetTool: null, state: null, mode: "connecting", demo: null, frame: 0, playing: false, timer: null, fixed: false, dismissed: null, openFix: null };
+const ui = { tab: "device", chart: null, chartPinned: false, sheetTool: null, state: null, mode: "connecting", demo: null, frame: 0, playing: false, timer: null, fixed: false, dismissed: null, openFix: null, check: null, checking: null, checkError: null, lastAlert: null, toastTimer: null, doneDismissed: null, picking: false, toolMsg: null, settings: null, focusBack: null };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -500,6 +641,7 @@ function renderDevice(s) {
     drawTrend(ct);
   }
   $("latest").innerHTML = feed(s, 4);
+  renderPf(s);
 }
 
 function feed(s, n) {
@@ -531,6 +673,8 @@ function drawTrend(t) {
 
 function openTool(id) {
   ui.sheetTool = id;
+  ui.picking = false;
+  ui.toolMsg = null;
   ui.sheetFocus = document.activeElement;
   renderTool(ui.state);
   $("tool-sheet").hidden = false;
@@ -545,13 +689,19 @@ function closeTool() {
 function renderTool(s) {
   const t = s && s.tools.find((x) => x.id === ui.sheetTool);
   if (!t) return;
+  if (ui.picking) {
+    $("tool-body").innerHTML = pickerHtml(s, t);
+    $("th-close").addEventListener("click", closeTool);
+    $("th-back").addEventListener("click", () => { ui.picking = false; renderTool(ui.state); $("th-log").focus(); });
+    $("tool-body").querySelectorAll("[data-kind]").forEach((b) => b.addEventListener("click", () => logService(t.id, b.dataset.kind)));
+    return;
+  }
   const [w, bad] = where(t);
   const [fb, ft] = due(t);
   const drift = t.drift_pct;
   const wear = Math.round((t.since_maintenance / t.maintenance_threshold) * 100);
   const costs = Object.entries(t.parts).filter(([, v]) => v > 0.5);
   const fix = s.findings.find((f) => f.tools.includes(t.id));
-  const canReset = ui.mode === "live" && wear >= 70;
   $("tool-body").innerHTML = `
     <div class="th-top"><h2 id="th-title">Toolhead ${num(t.id)}</h2><span style="display:flex;gap:8px;align-items:center"><span class="chip ${t.grade}"><i></i>${GRADE[t.grade]}</span><button class="x" id="th-close" aria-label="Close">${I.x}</button></span></div>
     <div class="th-hero ${t.grade}">
@@ -566,14 +716,15 @@ function renderTool(s) {
       <div class="m"><div class="top">Since service</div><b class="num">${fmt(t.since_maintenance)}<small>swaps</small></b><em class="${wear >= 85 ? "warn" : ""}">${wear}% of ${fmt(t.maintenance_threshold)}</em></div>
     </div>
     <div class="costs"><h4>What's costing points</h4>${costs.length ? `<div class="cbar">${costs.map(([k, v]) => `<span style="width:${v}%;background:${PARTS[k][1]}"></span>`).join("")}</div><div class="legend">${costs.map(([k, v]) => `<span><i style="background:${PARTS[k][1]}"></i>${PARTS[k][0]} −${Math.round(v)}</span>`).join("")}</div>` : '<p class="empty">Nothing. This toolhead is in perfect shape.</p>'}</div>
+    ${serviceRows(s, t.id)}
     <div class="sheet-actions">
-      ${fix ? `<button class="btn primary" id="th-fix">How to fix it</button>` : ""}
-      ${canReset ? `<button class="btn" id="th-reset">Mark maintenance done</button>` : ""}
-      ${!fix && !canReset ? `<button class="btn" id="th-done">Done</button>` : ""}
-    </div>`;
+      <button class="btn" id="th-log">Log maintenance</button>
+      ${fix ? `<button class="btn primary" id="th-fix">How to fix it</button>` : `<button class="btn primary" id="th-done">Done</button>`}
+    </div>
+    <p class="msg ${ui.toolMsg ? ui.toolMsg[1] : ""}" id="th-msg">${ui.toolMsg ? esc(ui.toolMsg[0]) : ""}</p>`;
   $("th-close").addEventListener("click", closeTool);
+  $("th-log").addEventListener("click", () => { ui.picking = true; ui.toolMsg = null; renderTool(ui.state); $("tool-body").querySelector(".opt").focus(); });
   if (fix) $("th-fix").addEventListener("click", () => { closeTool(); ui.openFix = fix.id; go("fixes"); });
-  if (canReset) $("th-reset").addEventListener("click", () => act("reset-maintenance", $("th-reset")));
   if ($("th-done")) $("th-done").addEventListener("click", closeTool);
 }
 
@@ -614,9 +765,401 @@ function renderRecovery(s) {
   if (was) (fix.hidden ? $("rec-resume") : fix).focus();
 }
 
+const RANK = ["unused", "ok", "watch", "risk", "service"];
+const VERDICT = { unused: "ready", ok: "ready", watch: "watch", risk: "fix", service: "fix" };
+const TOOLRE = /^\s*T([0-3])\s*(?:;|$)/i;
+const ACTRE = /^\s*ACTIVATE_EXTRUDER\s+EXTRUDER=(extruder[1-3]?)\b/i;
+const ESTRE = /^;\s*estimated printing time[^=]*=\s*(.+)$/i;
+const UNITS = { d: 24, h: 1, m: 1 / 60, s: 1 / 3600 };
+const SERVICES = {
+  latch: ["Cleaned and greased the latch", "Steel balls cleaned and re-greased, offsets calibrated"],
+  contacts: ["Cleaned the pogo pins and contacts", "Pins and carriage pads wiped with isopropyl alcohol"],
+  full: ["Full service", "Latch, contacts and nozzle; resets this toolhead's wear"],
+  reseat: ["Reseated the toolhead", "Took it off and slid it back onto its dock"],
+};
+const SUGGEST = { latch: "latch", retries: "latch", pogo: "contacts", maintenance: "full", detached: "reseat", collision: "reseat" };
+const ALERT_EVENTS = { care: "A toolhead needs care", pause: "A print pauses or resumes", check: "A print check finds a risk", fixed: "A fix is confirmed" };
+const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1F6FFF"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="42 15" stroke-linecap="round" transform="rotate(-50 16 16)"/><path d="M12 16.4l2.7 2.7 5.3-5.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+Object.assign(I, {
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+  printer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M4 9h16M8.5 13.5h7"/></svg>',
+  wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg>',
+});
+
+function hoursOf(text) {
+  const parts = [...String(text).toLowerCase().matchAll(/(\d+(?:\.\d+)?)\s*([dhms])/g)];
+  return parts.length ? Math.round(parts.reduce((a, [, n, u]) => a + Number(n) * UNITS[u], 0) * 100) / 100 : null;
+}
+function scanner() {
+  const picks = [0, 0, 0, 0], parks = [0, 0, 0, 0];
+  let cur = -1, swaps = 0, est = null;
+  return {
+    feed(line) {
+      if (line.trimStart().startsWith(";")) {
+        if (est === null) { const m = line.trim().match(ESTRE); if (m) est = hoursOf(m[1]); }
+        return;
+      }
+      let m = line.match(TOOLRE), t = m ? Number(m[1]) : -1;
+      if (t < 0 && (m = line.match(ACTRE))) t = m[1].toLowerCase() === "extruder" ? 0 : Number(m[1].slice(-1));
+      if (t < 0 || t === cur) return;
+      picks[t] += 1;
+      if (cur >= 0) parks[cur] += 1;
+      swaps += 1;
+      cur = t;
+    },
+    plan(file = "") {
+      const tools = {};
+      picks.forEach((p, i) => { if (p) tools[`T${i + 1}`] = { picks: p, uses: p + parks[i] }; });
+      return { file, swaps, hours: est, tools };
+    },
+  };
+}
+function scanText(text, file = "") {
+  const s = scanner();
+  text.split(/\r?\n/).forEach((l) => s.feed(l));
+  return s.plan(file);
+}
+async function scanFile(file, progress) {
+  const s = scanner();
+  const reader = file.stream().pipeThrough(new TextDecoderStream()).getReader();
+  let rest = "", read = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    read += value.length;
+    const lines = (rest + value).split(/\r?\n/);
+    rest = lines.pop();
+    lines.forEach((l) => s.feed(l));
+    progress(Math.min(1, read / Math.max(1, file.size)));
+  }
+  if (rest) s.feed(rest);
+  return s.plan(file.name);
+}
+function assess(plan, s) {
+  const tools = s.tools.map((t) => {
+    const used = plan.tools[t.id] || { picks: 0, uses: 0 };
+    const f = t.forecast;
+    const need = f && f.reason === "maintenance" ? used.picks : used.uses;
+    const left = f ? f.switches : null;
+    let status = "ok";
+    if (!used.uses) status = "unused";
+    else if (t.grade === "service" || (f && f.reason === "now")) status = "service";
+    else if (left !== null && left < need) status = "risk";
+    else if (t.grade === "watch" || (left !== null && left < need * 1.5)) status = "watch";
+    return { id: t.id, score: t.score, grade: t.grade, need, left, reason: f ? f.reason : null, status };
+  });
+  const worst = tools.reduce((w, x) => (RANK.indexOf(x.status) > RANK.indexOf(w) ? x.status : w), "ok");
+  return { file: plan.file, swaps: plan.swaps, hours: plan.hours, verdict: VERDICT[worst], tools };
+}
+function headline(r) {
+  const flagged = r.tools.filter((t) => t.status === "service" || t.status === "risk").map((t) => t.id);
+  if (r.verdict === "fix") return `${flagged.join(" and ")} may not finish ${r.file || "this print"}`;
+  if (r.verdict === "watch") return `${r.file || "This print"} should finish, keep an eye on it`;
+  return `${r.file || "This print"} is ready to print`;
+}
+
+const CHECK = {
+  service: ["Service first", "service"], risk: ["May not finish", "service"], watch: ["Tight", "watch"], ok: ["Ready", "healthy"], unused: ["Not used", "info"],
+};
+function verdictText(r) {
+  const flagged = r.tools.filter((t) => t.status === "service" || t.status === "risk").map((t) => t.id);
+  const names = flagged.join(" and ");
+  if (!r.swaps) return ["healthy", "No tool changes in this file", "It's a single-toolhead print, so there's nothing to check."];
+  if (r.verdict === "fix") return ["service", `Service ${names} first`, `${names} may not make it through ${fmt(r.swaps)} tool changes.`];
+  if (r.verdict === "watch") return ["watch", "Should finish, keep an eye on it", "Every toolhead should make it, but one is close to its limit."];
+  return ["healthy", "Ready to print", "Every toolhead should make it to the end."];
+}
+function toolLine(t) {
+  if (t.status === "unused") return "Not used in this print";
+  if (t.status === "service") return `Needs service before printing. Health ${t.score}.`;
+  const need = `Needs ${fmt(t.need)} swap${t.need === 1 ? "" : "s"}`;
+  if (t.left == null) return `${need}. Still learning this toolhead.`;
+  const until = t.reason === "maintenance" ? "before its maintenance interval" : "before the service line";
+  return `${need}, about ${fmt(t.left)} left ${until}`;
+}
+function renderCheck() {
+  const out = $("check-out");
+  if (ui.checking) {
+    out.innerHTML = `<div class="card reading"><b>Reading ${esc(ui.checking.name)}</b><div class="track"><span style="width:${Math.round(ui.checking.p * 100)}%"></span></div></div>`;
+    return;
+  }
+  if (ui.checkError) { out.innerHTML = `<div class="card reading service"><b>${esc(ui.checkError)}</b></div>`; return; }
+  const r = ui.check;
+  if (!r) { out.innerHTML = ""; return; }
+  const [tone, title, sub] = verdictText(r);
+  const used = r.tools.filter((t) => t.status !== "unused").length;
+  const flagged = r.tools.find((t) => t.status === "service" || t.status === "risk");
+  const fix = flagged && ui.state && ui.state.findings.find((f) => f.tools.includes(flagged.id));
+  out.innerHTML = `<article class="card sec res">
+    <div class="verdict ${tone}"><span class="vico">${tone === "healthy" ? I.good : tone === "watch" ? I.warning : I.critical}</span><div><h2>${esc(title)}</h2><p>${esc(r.file || "Your print")}. ${esc(sub)}</p></div></div>
+    <div class="kpis"><div class="kpi"><b class="num">${fmt(r.swaps)}</b><span>Tool changes</span></div><div class="kpi"><b class="num">${r.hours == null ? "—" : hrs(r.hours)}<small>${r.hours == null ? "" : "h"}</small></b><span>Print time</span></div><div class="kpi"><b class="num">${used}<small>/${r.tools.length}</small></b><span>Toolheads used</span></div></div>
+    <div>${r.tools.map((t) => {
+      const [chip, ctone] = CHECK[t.status];
+      const bar = t.left != null && t.status !== "unused" && t.status !== "service" ? `<div class="track ${ctone}"><span style="width:${Math.max(4, Math.min(100, (t.need / Math.max(1, t.left)) * 100))}%"></span></div>` : "";
+      return `<div class="trow ${t.status} ${ctone}"><span class="mini ${ctone}"><img src="assets/u1-toolhead.webp" alt=""><span class="n">${num(t.id)}</span></span><span><b>Toolhead ${num(t.id)}</b><span class="s">${esc(toolLine(t))}</span>${bar}</span><span class="chip ${ctone}"><i></i>${chip}</span></div>`;
+    }).join("")}</div>
+    <div class="sheet-actions">${fix ? `<button class="btn primary" id="ck-fix">How to fix ${esc(flagged.id)}</button>` : ""}<button class="btn" id="ck-again">Check another file</button></div>
+  </article>`;
+  if (fix) $("ck-fix").addEventListener("click", () => { ui.openFix = fix.id; go("fixes"); });
+  $("ck-again").addEventListener("click", () => { ui.check = null; renderCheck(); scrollTo({ top: 0, behavior: "smooth" }); $("gfile").focus(); });
+}
+async function judge(plan) {
+  if (ui.mode !== "live") return assess(plan, ui.state);
+  return post("api/check", { plan });
+}
+async function checkWith(task) {
+  ui.checkError = null;
+  try { ui.check = await task(); }
+  catch (err) { ui.check = null; ui.checkError = err.message; }
+  ui.checking = null;
+  renderCheck();
+  $("check-out").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function checkFile(file) {
+  if (!file) return;
+  if (/\.bgcode$/i.test(file.name)) { ui.checkError = "Binary G-code (.bgcode) isn't supported yet. Export plain G-code instead."; renderCheck(); return; }
+  ui.checking = { name: file.name, p: 0 };
+  renderCheck();
+  checkWith(async () => judge(await scanFile(file, (p) => { if (ui.checking) { ui.checking.p = p; renderCheck(); } })));
+}
+async function loadFiles() {
+  const box = $("check-files");
+  if (ui.mode === "demo") {
+    const plans = Object.values(ui.demo.plans || {});
+    box.innerHTML = plans.length ? `<h4 class="list-h">Try a demo print</h4>${plans.map((p) => `<button class="row info" data-plan="${esc(p.file)}"><span class="ico">${I.file}</span><span><b>${esc(p.file)}</b><span class="s">${fmt(p.swaps)} tool changes, about ${hrs(p.hours)} h</span></span><span></span>${I.chev}</button>`).join("")}` : "";
+    box.querySelectorAll("[data-plan]").forEach((b) => b.addEventListener("click", () => checkWith(async () => assess(ui.demo.plans[b.dataset.plan], ui.state))));
+    return;
+  }
+  if (!ui.state || !ui.state.connected) { box.innerHTML = ""; return; }
+  try {
+    const { files } = await (await fetch("api/files", { cache: "no-store" })).json();
+    box.innerHTML = files && files.length ? `<h4 class="list-h">On your U1</h4>${files.slice(0, 8).map((f) => `<button class="row info" data-file="${esc(f.name)}"><span class="ico">${I.file}</span><span><b>${esc(f.name)}</b><span class="s">${fmt(f.size / 1048576, 1)} MB${f.modified ? `, ${new Date(f.modified * 1000).toLocaleDateString()}` : ""}</span></span><span></span>${I.chev}</button>`).join("")}` : "";
+    box.querySelectorAll("[data-file]").forEach((b) => b.addEventListener("click", () => {
+      ui.checking = { name: b.dataset.file, p: 0.5 };
+      renderCheck();
+      checkWith(() => post("api/check", { file: b.dataset.file }));
+    }));
+  } catch { box.innerHTML = ""; }
+}
+function renderPf(s) {
+  const pf = $("pf");
+  const r = s.preflight;
+  pf.hidden = !r;
+  if (!r) return;
+  const [tone, title] = verdictText(r);
+  pf.className = `pf ${tone}`;
+  pf.innerHTML = `<span class="ico">${I.file}</span><span><b>This print: ${esc(title.toLowerCase())}</b><span class="s">${esc(r.file)}, ${fmt(r.swaps)} tool changes</span></span>${I.chev}`;
+}
+
+async function post(url, body, method = "POST") {
+  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) throw new Error(data.error || `SnapSure answered ${res.status}`);
+  return data;
+}
+
+function maybeToast(s) {
+  const a = s.alerts && s.alerts[0];
+  const id = a ? a.id : 0;
+  if (ui.lastAlert === null || id < ui.lastAlert || !$("done-sheet").hidden) { ui.lastAlert = id; return; }
+  if (id > ui.lastAlert) { ui.lastAlert = id; showToast(a); }
+}
+function showToast(a) {
+  const t = $("toast");
+  t.className = `toast glass ${{ error: "service", warn: "watch", ok: "healthy", info: "info" }[a.level] || "info"}`;
+  t.innerHTML = `<span class="app">${LOGO}</span><span class="top"><span>SnapSure</span><span>now</span></span><b>${esc(a.title)}</b><p>${esc(a.text)}</p>`;
+  t.setAttribute("aria-label", `${a.title}. ${a.text}`);
+  t.hidden = false;
+  t.onclick = () => {
+    t.hidden = true;
+    if ((a.kind === "care" || a.kind === "fixed") && a.tool) openTool(a.tool);
+    else if (a.kind === "check" && ui.state.preflight) { ui.check = ui.state.preflight; go("check"); }
+  };
+  clearTimeout(ui.toastTimer);
+  ui.toastTimer = setTimeout(() => { t.hidden = true; }, 5200);
+}
+
+function openSheet(id) {
+  ui.focusBack = document.activeElement;
+  $(id).hidden = false;
+  const first = $(id).querySelector("button, input");
+  if (first) first.focus();
+}
+function closeSheet(id) {
+  $(id).hidden = true;
+  if (ui.focusBack && document.contains(ui.focusBack)) ui.focusBack.focus();
+}
+
+async function openSettings() {
+  if (ui.mode === "live") {
+    try { ui.settings = await (await fetch("api/settings", { cache: "no-store" })).json(); } catch { ui.settings = null; }
+  }
+  renderSettings();
+  openSheet("set-sheet");
+}
+function renderSettings() {
+  const demo = ui.mode !== "live" || !ui.settings;
+  const st = ui.settings || { printer: "", name: (ui.state && ui.state.name) || "Snapmaker U1", alerts: { server: "https://ntfy.sh", topic: "", events: Object.keys(ALERT_EVENTS) }, version: "" };
+  const dis = demo ? "disabled" : "";
+  const connected = ui.state && ui.state.connected;
+  $("set-body").innerHTML = `
+    <div class="th-top"><h2 id="set-title">Settings</h2><button class="x" id="set-close" aria-label="Close">${I.x}</button></div>
+    ${demo ? `<div class="note">This is the demo. Install SnapSure on a computer on your network to connect your U1 and get alerts on your phone.</div>` : ""}
+    <h3 class="set-h">Printer</h3>
+    <div class="group">
+      <div class="li"><span>Status<small>${demo ? "Demo recorded from the digital twin" : connected ? `Connected to ${esc(st.printer)}` : st.printer ? `Trying ${esc(st.printer)}` : "Not set up"}</small></span><span class="chip ${demo ? "info" : connected ? "healthy" : "watch"}"><i></i>${demo ? "Demo" : connected ? "Live" : "Offline"}</span></div>
+    </div>
+    <div class="field"><label for="st-name">Name</label><input class="inp" id="st-name" value="${esc(st.name)}" maxlength="40" ${dis}></div>
+    <div class="field"><label for="st-printer">IP address</label><div class="inline"><input class="inp" id="st-printer" value="${esc(st.printer)}" placeholder="192.168.1.50" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" ${dis}><button class="btn" id="st-find" ${dis}>Find</button></div></div>
+    <div class="found" id="st-found" style="width:100%"></div>
+    <h3 class="set-h">Phone alerts</h3>
+    <p class="set-p">Get a notification when something needs you, through the free ntfy app.</p>
+    <ol class="steps-mini"><li>Install ntfy from the <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">App Store</a> or <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Google Play</a>.</li><li>Subscribe to the topic below.</li><li>Send a test alert.</li></ol>
+    <div class="field"><label for="st-topic">Topic</label><div class="inline"><input class="inp" id="st-topic" value="${esc(st.alerts.topic)}" placeholder="snapsure-your-name" autocomplete="off" autocapitalize="off" spellcheck="false" ${dis}><button class="btn" id="st-gen" ${dis}>New</button></div></div>
+    <div class="group" style="margin-top:12px">${Object.entries(ALERT_EVENTS).map(([k, label]) => `<label class="li"><span>${label}</span><input type="checkbox" class="sw" data-event="${k}" ${st.alerts.events.includes(k) ? "checked" : ""} ${dis}></label>`).join("")}</div>
+    <details class="adv"><summary>Use your own ntfy server</summary><div class="field"><label for="st-server">Server</label><input class="inp" id="st-server" value="${esc(st.alerts.server)}" autocomplete="off" autocapitalize="off" spellcheck="false" ${dis}></div></details>
+    <div class="sheet-actions"><button class="btn" id="st-test">${demo ? "Preview an alert" : "Send a test alert"}</button><button class="btn primary" id="st-save" ${dis}>Save</button></div>
+    <p class="msg" id="st-msg"></p>
+    ${demo ? "" : `<h3 class="set-h">Maintenance counter</h3><p class="set-p">The U1 counts swaps since its last maintenance for all four toolheads together. Reset it after servicing every toolhead.</p><button class="btn" id="st-reset" style="width:100%">Reset the U1's maintenance counter</button>`}
+    <h3 class="set-h">About</h3>
+    <div class="group"><div class="li"><span>SnapSure${st.version ? ` ${esc(st.version)}` : ""}<small>Tool-change health for the Snapmaker U1</small></span></div><div class="li"><span>Designed by Next Design<small>Independent project, not affiliated with Snapmaker</small></span></div></div>`;
+  $("set-close").addEventListener("click", () => closeSheet("set-sheet"));
+  $("st-test").addEventListener("click", testAlert);
+  if (demo) return;
+  $("st-find").addEventListener("click", () => findPrinters($("st-found"), $("st-find"), (a) => { $("st-printer").value = a; }));
+  $("st-gen").addEventListener("click", () => { $("st-topic").value = `snapsure-${crypto.getRandomValues(new Uint32Array(2)).reduce((a, n) => a + n.toString(36), "").slice(0, 10)}`; });
+  $("st-save").addEventListener("click", saveSettings);
+  $("st-reset").addEventListener("click", () => act("reset-maintenance", $("st-reset"), $("st-msg")));
+}
+function settingsForm() {
+  return {
+    name: $("st-name").value,
+    printer: $("st-printer").value,
+    alerts: { topic: $("st-topic").value, server: $("st-server").value, events: [...document.querySelectorAll("[data-event]")].filter((x) => x.checked).map((x) => x.dataset.event) },
+  };
+}
+function say(el, text, tone = "") {
+  el.className = `msg ${tone}`;
+  el.textContent = text;
+}
+async function saveSettings() {
+  const btn = $("st-save");
+  btn.disabled = true;
+  try {
+    ui.settings = (await post("api/settings", settingsForm(), "PUT")).settings;
+    say($("st-msg"), "Saved.", "good");
+  } catch (err) { say($("st-msg"), err.message, "bad"); }
+  finally { btn.disabled = false; }
+}
+async function testAlert() {
+  if (ui.mode !== "live" || !ui.settings) {
+    closeSheet("set-sheet");
+    showToast({ title: "T2 needs service", text: "Health 58/100. Latch is getting weaker.", level: "error", kind: "care", tool: "T2" });
+    return;
+  }
+  const btn = $("st-test");
+  btn.disabled = true;
+  try {
+    ui.settings = (await post("api/settings", settingsForm(), "PUT")).settings;
+    await post("api/alerts/test", {});
+    say($("st-msg"), "Test alert sent. Check your phone.", "good");
+  } catch (err) { say($("st-msg"), err.message, "bad"); }
+  finally { btn.disabled = false; }
+}
+async function findPrinters(box, btn, pick) {
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Searching…";
+  box.innerHTML = "";
+  try {
+    const { printers } = await (await fetch("api/discover", { cache: "no-store" })).json();
+    box.innerHTML = printers.length ? printers.map((p) => `<button class="pick" data-addr="${esc(p.address)}"><span class="ico info">${I.printer}</span><span><b>${esc(p.name)}</b><span class="s">${esc(p.address)}</span></span>${I.chev}</button>`).join("") : '<p class="msg">No printer answered. Check the U1 is on and on the same network, or type its address.</p>';
+    box.querySelectorAll("[data-addr]").forEach((b) => b.addEventListener("click", () => pick(b.dataset.addr)));
+  } catch { box.innerHTML = '<p class="msg bad">Couldn\'t search the network.</p>'; }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+async function connect(address) {
+  say($("su-msg"), "Connecting…");
+  try {
+    await post("api/settings", { printer: address }, "PUT");
+    say($("su-msg"), `Connecting to ${address}…`, "good");
+  } catch (err) { say($("su-msg"), err.message, "bad"); }
+}
+
+function renderDone(s) {
+  const show = ui.mode === "demo" && s.tag === "finished" && ui.doneDismissed !== ui.frame;
+  const was = $("done-sheet").hidden;
+  $("done-sheet").hidden = !show;
+  if (!show || !was) return;
+  const care = s.tools.filter((t) => t.grade !== "healthy" || s.findings.some((f) => f.tools.includes(t.id)));
+  $("toast").hidden = true;
+  $("done-body").innerHTML = `
+    <span class="chip healthy"><i></i>Print finished</span>
+    <h2 id="done-title" style="margin:10px 0 4px;font-size:24px;font-weight:700">${care.length} toolhead${care.length === 1 ? "" : "s"} need care before the next print</h2>
+    <p class="muted" style="margin:0">SnapSure picked the fix for each. Do them, log them, and it confirms each one worked.</p>
+    <div class="opts">${care.map((t) => {
+      const f = s.findings.find((x) => x.tools.includes(t.id));
+      const kind = (f && SUGGEST[f.kind]) || "full";
+      return `<div class="opt ${t.grade}"><span class="ico">${I.wrench}</span><span><b>Toolhead ${num(t.id)}: ${esc(SERVICES[kind][0].toLowerCase())}</b><span class="s">${esc(f ? f.title : `Health ${t.score}`)}</span></span><span class="chip ${t.grade}"><i></i>${t.score}</span></div>`;
+    }).join("")}</div>
+    <div class="sheet-actions"><button class="btn" id="done-check">Check next print</button><button class="btn primary" id="done-log">Log these fixes</button></div>`;
+  $("done-log").addEventListener("click", () => { $("done-sheet").hidden = true; const i = ui.demo.frames.findIndex((f) => f.tag === "serviced"); showFrame(i); setPlaying(true); });
+  $("done-check").addEventListener("click", () => {
+    ui.doneDismissed = ui.frame;
+    $("done-sheet").hidden = true;
+    const plan = ui.demo.plans["snapsure_demo_followup.gcode"];
+    ui.check = assess(plan, s);
+    go("check");
+  });
+  $("done-log").focus();
+}
+
+async function logService(tool, kind) {
+  if (ui.mode === "demo") {
+    if (ui.state.tag === "finished") { closeTool(); const i = ui.demo.frames.findIndex((f) => f.tag === "serviced"); showFrame(i); setPlaying(true); return; }
+    ui.picking = false;
+    ui.toolMsg = ["In the demo, fixes are logged when the print finishes."];
+    renderTool(ui.state);
+    return;
+  }
+  try {
+    await post("api/services", { tool, kind });
+    ui.picking = false;
+    ui.toolMsg = ["Logged. SnapSure confirms the fix over the next 25 swaps.", "good"];
+  } catch (err) { ui.toolMsg = [err.message, "bad"]; ui.picking = false; }
+  renderTool(ui.state);
+}
+function serviceRows(s, id) {
+  const rows = s.services.filter((e) => e.tool === id).slice(0, 3);
+  if (!rows.length) return "";
+  return `<div class="maint"><h4>Maintenance</h4>${rows.map((e) => {
+    const tone = e.status === "fixed" ? "healthy" : e.status === "persists" ? "watch" : "info";
+    const line = e.status === "fixed" ? `Fixed. Health ${e.before} → ${e.after}` : e.status === "persists" ? `Still below healthy. Health ${e.after}` : `Checking the fix: ${e.progress} of 25 swaps`;
+    const bar = e.status === "verifying" ? `<div class="track"><span style="width:${(e.progress / 25) * 100}%"></span></div>` : "";
+    return `<div class="svc ${tone}"><span class="ico">${e.status === "fixed" ? I.good : I.wrench}</span><span><b>${esc(e.text)}</b><span class="s">${esc(line)}, ${ago(Math.max(0, s.now - e.at))}${s.now - e.at >= 60 ? " ago" : ""}</span>${bar}</span></div>`;
+  }).join("")}</div>`;
+}
+function pickerHtml(s, t) {
+  const f = s.findings.find((x) => x.tools.includes(t.id));
+  const suggested = f && SUGGEST[f.kind];
+  return `<div class="th-top"><h2 id="th-title">What did you do?</h2><button class="x" id="th-close" aria-label="Close">${I.x}</button></div>
+    <p class="muted" style="margin:6px 0 0">Toolhead ${num(t.id)}. SnapSure measures it fresh from here and confirms the fix within 25 swaps.</p>
+    <div class="opts">${Object.entries(SERVICES).map(([k, [title, sub]]) => `<button class="opt" data-kind="${k}"><span class="ico info">${I.wrench}</span><span><b>${title}</b><span class="s">${sub}</span></span>${k === suggested ? '<span class="chip healthy"><i></i>Suggested</span>' : "<span></span>"}</button>`).join("")}</div>
+    <div class="sheet-actions"><button class="btn" id="th-back">Back</button></div>`;
+}
+
 function render() {
   const s = ui.state;
   if (!s) return;
+  const setup = ui.mode === "live" && s.setup;
+  document.body.classList.toggle("in-setup", setup);
+  $("view-setup").hidden = !setup;
+  if (setup) {
+    ["device", "check", "fixes", "activity"].forEach((t) => { $(`view-${t}`).hidden = true; });
+    $("conn").innerHTML = '<span class="dot"></span><span>Setup</span>';
+    return;
+  }
+  if ($(`view-${ui.tab}`).hidden) show(ui.tab, true);
   const ps = s.printer.state;
   const label = ui.mode === "demo" ? "Demo" : !s.connected ? "Offline" : ps === "paused" ? "Paused" : "Live";
   const dot = ui.mode === "demo" ? "demo" : !s.connected ? "" : ps === "paused" ? "paused" : "live";
@@ -626,29 +1169,34 @@ function render() {
   if (ui.tab === "activity") $("feed").innerHTML = feed(s, 80);
   if (ui.sheetTool && !$("tool-sheet").hidden) { const f = document.activeElement && document.activeElement.id; renderTool(s); if (f && $(f)) $(f).focus(); }
   renderRecovery(s);
+  renderDone(s);
+  maybeToast(s);
 }
 
 function go(tab) {
   if (location.hash !== `#${tab}`) location.hash = tab;
   else show(tab);
 }
-function show(tab) {
-  const tabs = ["device", "fixes", "activity"];
+function show(tab, quiet) {
+  const tabs = ["device", "check", "fixes", "activity"];
   ui.tab = tabs.includes(tab) ? tab : "device";
   tabs.forEach((t) => { $(`view-${t}`).hidden = t !== ui.tab; });
   document.querySelectorAll(".tabs a").forEach((a) => (a.dataset.tab === ui.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  if (quiet) return;
   if (!ui.openFix) scrollTo({ top: 0, behavior: "instant" });
+  if (ui.tab === "check" && ui.mode !== "connecting") { loadFiles(); renderCheck(); }
   render();
 }
 
-async function act(name, button) {
+async function act(name, button, out = $("rec-hint")) {
   if (button) button.disabled = true;
   try {
     const res = await fetch(`api/actions/${name}`, { method: "POST" });
     const body = await res.json();
     if (!body.ok) throw new Error(body.error);
+    if (out.id === "st-msg") say(out, "Done.", "good");
   } catch (err) {
-    $("rec-hint").textContent = `Couldn't send the command: ${err.message}`;
+    out.textContent = `Couldn't send the command: ${err.message}`;
   } finally {
     if (button) button.disabled = false;
   }
@@ -672,7 +1220,7 @@ function setPlaying(on) {
   if (!on) return;
   ui.timer = setInterval(() => {
     const frames = ui.demo.frames;
-    if (frames[ui.frame].tag === "fault" || ui.frame >= frames.length - 1) return setPlaying(false);
+    if (frames[ui.frame].tag === "fault" || frames[ui.frame].tag === "finished" || ui.frame >= frames.length - 1) return setPlaying(false);
     showFrame(ui.frame + 1);
   }, 1200);
 }
@@ -682,7 +1230,11 @@ function startDemo(data) {
   $("player").hidden = false;
   $("scrub").max = data.frames.length - 1;
   $("scrub").addEventListener("input", (e) => { setPlaying(false); showFrame(Number(e.target.value)); });
-  $("play").addEventListener("click", () => { if (!ui.playing && ui.frame >= ui.demo.frames.length - 1) showFrame(0); setPlaying(!ui.playing); });
+  $("play").addEventListener("click", () => {
+    if (!ui.playing && ui.frame >= ui.demo.frames.length - 1) showFrame(0);
+    else if (!ui.playing && ui.demo.frames[ui.frame].tag === "finished") { ui.doneDismissed = ui.frame; showFrame(ui.frame + 1); }
+    setPlaying(!ui.playing);
+  });
   $("footnote").textContent = "Demo recorded from the SnapSure U1 digital twin. SnapSure is unofficial and not affiliated with Snapmaker.";
   showFrame(0);
   setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -697,17 +1249,29 @@ function startLive() {
 }
 
 document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+$("open-settings").addEventListener("click", openSettings);
+$("pf").addEventListener("click", () => { ui.check = ui.state.preflight; go("check"); });
+$("set-sheet").addEventListener("click", (e) => { if (e.target === $("set-sheet")) closeSheet("set-sheet"); });
+$("done-sheet").addEventListener("click", (e) => { if (e.target === $("done-sheet")) { ui.doneDismissed = ui.frame; $("done-sheet").hidden = true; } });
+$("gfile").addEventListener("change", (e) => { checkFile(e.target.files[0]); e.target.value = ""; });
+["dragenter", "dragover"].forEach((n) => $("drop").addEventListener(n, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((n) => $("drop").addEventListener(n, () => $("drop").classList.remove("over")));
+$("drop").addEventListener("drop", (e) => { e.preventDefault(); checkFile(e.dataTransfer.files[0]); });
+$("su-find").addEventListener("click", () => findPrinters($("su-found"), $("su-find"), connect));
+$("su-form").addEventListener("submit", (e) => { e.preventDefault(); connect($("su-addr").value.trim()); });
 $("tool-sheet").addEventListener("click", (e) => { if (e.target === $("tool-sheet")) closeTool(); });
 $("rec-sheet").addEventListener("click", (e) => { if (e.target === $("rec-sheet")) { ui.dismissed = ui.state.now; render(); } });
 $("rec-fix").addEventListener("click", () => { ui.fixed = true; render(); $("rec-resume").focus(); });
 $("rec-resume").addEventListener("click", () => { if (ui.mode === "demo") { ui.fixed = false; showFrame(ui.frame + 1); setPlaying(true); } else act("resume", $("rec-resume")); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if (!$("tool-sheet").hidden) closeTool();
+  if (!$("set-sheet").hidden) closeSheet("set-sheet");
+  else if (!$("tool-sheet").hidden) { if (ui.picking) { ui.picking = false; renderTool(ui.state); } else closeTool(); }
+  else if (!$("done-sheet").hidden) { ui.doneDismissed = ui.frame; $("done-sheet").hidden = true; }
   else if (!$("rec-sheet").hidden) { ui.dismissed = ui.state.now; render(); }
 });
 addEventListener("hashchange", () => show(location.hash.slice(1)));
-window.snapsure = { showFrame, setPlaying, openTool };
+window.snapsure = { showFrame, setPlaying, openTool, openSettings, scanText, assess, headline };
 
 show(location.hash.slice(1));
 (async () => {
