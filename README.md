@@ -17,7 +17,7 @@
 
 ## Overview
 
-**SnapSure** keeps an eye on the four toolheads of your **Snapmaker U1**. It watches every tool change, gives each toolhead a health score, warns you before one fails, and walks you through getting a paused print going again.
+**SnapSure** keeps an eye on the four toolheads of your **Snapmaker U1**. It watches every tool change, gives each toolhead a health score, checks each print before it starts, alerts your phone before a toolhead fails, and confirms that your fix actually worked.
 
 The U1's toolchanger is what makes it special, and a single bad swap can end a 20-hour print. The printer already notices a failed swap and retries it. What it can't tell you is that a toolhead is **getting worse**, which one it is, why, or what to fix. SnapSure answers all four.
 
@@ -29,7 +29,7 @@ Nothing is flashed or modified. SnapSure reads the information your U1 already s
 
 ### Health for every toolhead
 
-<img src=".github/assets/phone.png" alt="SnapSure on iPhone: the device view, a toolhead's details and the guided recovery checklist" width="100%">
+<img src=".github/assets/phone.png" alt="SnapSure on iPhone: an alert that T2 needs watching, a print check that says to service T2 first, and a fix confirmed with health 16 to 87" width="100%">
 
 Each toolhead gets a score from 0 to 100, built from five things the U1 reports:
 
@@ -43,11 +43,21 @@ Each toolhead gets a score from 0 to 100, built from five things the U1 reports:
 
 Scores are grouped as **Healthy** (85+), **Watch** (65–84) and **Service** (below 65). SnapSure also forecasts how many printing hours are left before each toolhead needs care.
 
-### Fixes in plain language
+### Print check
+
+<img src=".github/assets/check.png" alt="SnapSure in Safari on a Mac: a print check saying to service T2 and T3 before a 480-swap print" width="100%">
+
+Before a long print, choose its G-code file. SnapSure counts every tool change in it and compares each toolhead's share with how many swaps that toolhead has left. You get one clear answer: **Ready to print**, **Should finish**, or **Service T2 first**. The file is read on your device and never uploaded, and when the U1 starts a print, SnapSure checks it by itself.
+
+### Fixes that prove themselves
 
 <img src=".github/assets/fixes.png" alt="SnapSure in Safari on a Mac: a fix explaining that the latch is getting weaker, with four steps and a Snapmaker Wiki link" width="100%">
 
-When something is wrong, SnapSure names the likely cause and gives you the steps, from cleaning the pogo pins to re-greasing the steel balls, with a link to the matching guide on the Snapmaker Wiki.
+When something is wrong, SnapSure names the likely cause and gives you the steps, from cleaning the pogo pins to re-greasing the steel balls, with a link to the matching guide on the Snapmaker Wiki. Once you've done it, tap **Log maintenance**. SnapSure measures that toolhead fresh and, within 25 swaps, tells you whether the fix worked: *Fixed. Health 16 → 87*.
+
+### Alerts on your phone
+
+Get a notification when a toolhead needs care, a print pauses, a print check finds a risk, or a fix is confirmed. Alerts go through the free [ntfy](https://ntfy.sh) app for iPhone and Android, with no account needed.
 
 ### Guided recovery
 
@@ -58,6 +68,7 @@ When a swap fails and the print pauses, SnapSure shows a live checklist of every
 | Feature | What it does |
 |---|---|
 | **Works with any U1** | Reads Moonraker, so there is nothing to install on the printer |
+| **Set up in the app** | Finds your U1 on the network, and keeps its name, address and alerts in Settings |
 | **Feels native on Apple devices** | Add it to your iPhone Home Screen or the Mac Dock and it opens like an app, full screen and clear of the Dynamic Island |
 | **Remembers each toolhead** | Learned baselines survive restarts |
 | **Digital twin** | A simulated U1 for trying SnapSure, and testing it, without a printer |
@@ -78,12 +89,16 @@ pip install .
 **Connect your U1**
 
 ```bash
-snapsure run --printer 192.168.1.50
+snapsure run
 ```
 
-Use your U1's IP address, then open `http://<this-computer>:7130` on any phone or computer on your network.
+Open `http://<this-computer>:7130` on any phone or computer on your network, tap **Find my U1** (or type its IP address) and SnapSure starts watching. You can also pass the address directly with `snapsure run --printer 192.168.1.50`.
 
 To use it like an app, tap **Share → Add to Home Screen** in Safari on iPhone, or choose **File → Add to Dock** in Safari on a Mac.
+
+**Turn on phone alerts**
+
+Install the ntfy app, open **Settings** in SnapSure, tap **New** to make a private topic, subscribe to it in ntfy, then **Send a test alert**.
 
 **No printer? Try the digital twin**
 
@@ -92,7 +107,7 @@ snapsure twin --speed 50
 snapsure run --printer 127.0.0.1:7125
 ```
 
-This plays a 13-hour, four-colour print in which one toolhead's latch slowly weakens, another starts losing contact and a third nears its maintenance interval.
+This plays a 13-hour, four-colour print in which one toolhead's latch slowly weakens, another starts losing contact and a third nears its maintenance interval. The twin also serves the print's G-code, so the print check works too.
 
 **Optional: recovery macros**
 
@@ -114,9 +129,13 @@ Every U1 toolhead reports whether it is on its dock or on the carriage, through 
 | `snapsure/tracker.py` | Turns the printer's status updates into swaps, contact drops and faults |
 | `snapsure/health.py` | Per-toolhead score, latch baseline and forecast |
 | `snapsure/diagnose.py` | Causes, step-by-step fixes and Snapmaker Wiki links |
+| `snapsure/preflight.py` | Reads G-code and checks whether each toolhead will make it |
 | `snapsure/engine.py` | Brings it together and keeps the timeline |
 | `snapsure/moonraker.py` | Connects to the U1 and follows its updates |
-| `snapsure/server.py` | Serves the app and its live connection |
+| `snapsure/server.py` | Serves the app, its live connection and its API |
+| `snapsure/notify.py` | Phone alerts through ntfy |
+| `snapsure/settings.py` | Printer and alert settings, saved next to the data |
+| `snapsure/discover.py` | Finds U1 printers on your network |
 | `snapsure/twin.py` | The U1 digital twin and its failure scenarios |
 | `snapsure/web` | The SnapSure app |
 | `klipper` | Optional macros for the printer |
@@ -133,7 +152,7 @@ python -m playwright install chromium webkit
 pytest
 ```
 
-80 tests run on every change, across Python 3.10, 3.12 and 3.13:
+138 tests run on every change, across Python 3.10, 3.12 and 3.13:
 
 | Area | What is checked |
 |---|---|
@@ -141,8 +160,11 @@ pytest
 | Tracker | Swaps, retries, contact drops, faults and recovery |
 | Scenarios | A healthy U1 stays quiet; a weakening toolhead is flagged more than 5 hours before it fails |
 | Recovery | End to end over the network: resume is refused until every toolhead is seated, then the print recovers |
+| Print check | G-code reading, every status and verdict, and the app's reader matching the engine line for line |
+| Maintenance and alerts | Fixes confirmed or called out, wear per toolhead, alerts sent to ntfy without repeats |
+| Setup | Finding the twin on the network, connecting from the app and saving settings |
 | Macros | `SNAPSURE_SAFE_RESUME` rendered with Klipper's template engine for every dock state |
-| App | Runs in Chromium: tabs, toolhead details, fixes, recovery, phone layout and live mode against the twin |
+| App | Runs in Chromium: every tab, print check, maintenance log, alerts, settings, recovery, first-run setup and live mode against the twin |
 | Safari | Runs in WebKit, the engine behind Safari: iPhone 15 Pro in portrait and landscape, Dynamic Island and Home indicator spacing, Mac Safari and Home Screen app setup |
 
 <br>
@@ -153,6 +175,10 @@ pytest
 - [x] SnapSure app for phone and desktop
 - [x] U1 digital twin and end-to-end tests
 - [x] Guided recovery with safe-resume macros
+- [x] Print check before every print
+- [x] Maintenance log that confirms each fix
+- [x] Phone alerts through ntfy
+- [x] Setup and settings in the app
 - [ ] Validate on a real U1 and tune scores with measured data
 - [ ] DockSense: an optional board with a sensor at each dock for millisecond swap timing ([design notes](docs/docksense.md))
 - [ ] Automatic pick-and-park calibration
