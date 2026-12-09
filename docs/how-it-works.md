@@ -84,7 +84,52 @@ Swaps are converted to printing hours using the machine's observed swap rate and
 
 When the print is paused after a fault, the app shows a live checklist: at most one toolhead on the carriage, and every other toolhead `PARKED`. *Resume safely* stays disabled until every check passes. It sends `SNAPSURE_SAFE_RESUME`, which repeats the same checks inside Klipper before calling `RESUME`, so the printer refuses an unsafe resume even if the app is out of date.
 
-## 7. Limits
+## 7. Print check
+
+[`preflight.py`](../snapsure/preflight.py) reads a G-code file line by line, so even a 100 MB file never sits in memory. It counts every `T0`–`T3` (and `ACTIVATE_EXTRUDER`) that changes the active toolhead, ignores comments, and picks up the slicer's estimated print time.
+
+For each toolhead it knows two numbers:
+
+- **Picks**: how often the print attaches it.
+- **Uses**: picks plus parks, which is how often it takes part in a swap.
+
+It compares them with the toolhead's forecast, in matching units. A trend forecast counts uses; the maintenance interval counts picks, like the firmware does.
+
+| Status | When |
+|---|---|
+| Service first | The toolhead is graded Service now |
+| May not finish | The print needs more swaps than the forecast has left |
+| Tight | Graded Watch, or the print uses more than two thirds of what's left |
+| Ready | Plenty of margin |
+| Not used | The print never picks it |
+
+The worst status decides the verdict: *Ready to print*, *Should finish* or *Service first*. When the U1 starts a print, SnapSure downloads the file from Moonraker and runs the check on its own. In the app, a file you choose is read on your device and only the counts are sent.
+
+## 8. Maintenance that proves itself
+
+When you log a repair, the measurements taken before it no longer describe the toolhead, so SnapSure starts fresh for that symptom:
+
+| You logged | SnapSure resets |
+|---|---|
+| Cleaned and greased the latch | Recent latch times, the retry window and the trend |
+| Cleaned the contacts | Contact drops and the trend |
+| Full service | All of the above, and this toolhead's wear |
+| Reseated | Nothing; it only records the event |
+
+The learned baseline and the firmware's lifetime counters are kept. Over the next 25 swaps involving that toolhead, SnapSure checks the result: *Fixed* if the score is back to Healthy, *Still below healthy* if not. The U1's own `RESET_EXTRUDER_MAINTENANCE_COUNT` always resets all four toolheads, so a full service on one toolhead is tracked by SnapSure itself.
+
+## 9. Alerts
+
+Alerts go to [ntfy](https://ntfy.sh), a free push service with apps for iPhone and Android, or to your own ntfy server. There are four kinds, and each can be turned off:
+
+- a toolhead drops to Watch or Service;
+- a print pauses or resumes;
+- the check at print start finds a risk;
+- a fix is confirmed, or didn't work.
+
+The same alert isn't repeated within 15 minutes.
+
+## 10. Limits
 
 - **Timing resolution.** Klipper sends subscribed status updates every 250 ms (`SUBSCRIPTION_REFRESH_TIME` in `webhooks.py`), so a single settle time is coarse. SnapSure relies on medians over many swaps, which is why drift only shows after a few dozen swaps.
 - **Not yet validated on a U1.** The detector field names and their meanings come from Snapmaker's published firmware source. Exact settle times, healthy retry rates and pin timing on real hardware still need to be measured, and the weights tuned.
