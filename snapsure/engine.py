@@ -4,7 +4,8 @@ from collections import deque
 
 from .diagnose import diagnose
 from .health import ToolHealth
-from .model import TOOLS, grade, grip, label, sticky
+from .model import HEALTHY, TOOLS, grade, grip, label, sticky
+from .preflight import headline
 from .tracker import Fault, Glitch, Switch, Tracker
 
 
@@ -13,6 +14,14 @@ def contact_text(n):
 
 
 FIRMWARE_KEYS = ("switch_count", "retry_count", "error_count", "last_maintenance_count")
+SERVICES = {
+    "contacts": "Cleaned the pogo pins and contacts",
+    "latch": "Cleaned and greased the latch",
+    "full": "Full service",
+    "reseat": "Reseated the toolhead",
+}
+VERIFY = 25
+WORDS = {"healthy": "is back to healthy", "watch": "needs watching", "service": "needs service"}
 
 
 class Engine:
@@ -32,11 +41,20 @@ class Engine:
         self.fault = None
         self.marks = {}
         self.listeners = []
+        self.services = deque(maxlen=100)
+        self.alerts = deque(maxlen=20)
+        self.alert_hooks = []
+        self.file_hooks = []
+        self.alert_count = 0
+        self.preflight = None
+        self.file = None
+        self.setup = False
 
     def load(self, status, t):
         self.tracker.load(status, t)
         self.now = t
         self._sync()
+        self._watch_file()
         self._emit()
 
     def update(self, diff, t):
@@ -45,9 +63,90 @@ class Engine:
         self._sync()
         for event in events:
             self._apply(event)
+        if "print_stats" in diff:
+            self._watch_file()
         if events or "print_stats" in diff or any(k in diff for k in self.tools):
             self._emit()
         return events
+
+    def _watch_file(self):
+        name = self.tracker.field("print_stats", "filename", "")
+        if name and name != self.file:
+            self.file = name
+            for hook in list(self.file_hooks):
+                hook(name)
+
+    def alert(self, at, kind, tool, title, text, level):
+        self.alert_count += 1
+        entry = {
+            "id": self.alert_count,
+            "t": round(at + self.offset, 2),
+            "kind": kind,
+            "tool": label(tool) if tool else None,
+            "title": title,
+            "text": text,
+            "level": level,
+        }
+        self.alerts.appendleft(entry)
+        for hook in list(self.alert_hooks):
+            hook(entry)
+
+    def set_preflight(self, result):
+        self.preflight = dict(result, at=round(self.now + self.offset, 2))
+        level = {"ready": "ok", "watch": "warn", "fix": "error"}[result["verdict"]]
+        self.note(self.now, None, level, f"Print check: {headline(result)}")
+        if result["verdict"] != "ready":
+            self.alert(self.now, "check", None, "Print check", headline(result), level)
+        self._emit()
+
+    def log_service(self, tool, kind):
+        h = self.health[tool]
+        before = round(h.score)
+        h.serviced(kind)
+        if kind in ("contacts", "full"):
+            self.signals[tool].pop("pogo", None)
+        if kind == "full":
+            self.signals[tool].pop("collision", None)
+        entry = {
+            "at": round(self.now + self.offset, 2),
+            "tool": label(tool),
+            "kind": kind,
+            "text": SERVICES[kind],
+            "before": before,
+            "after": None,
+            "status": "verifying",
+            "mark": h.switches,
+            "progress": 0,
+        }
+        self.services.appendleft(entry)
+        self.note(self.now, tool, "info", f"{SERVICES[kind]}, health was {before}")
+        self._milestones(tool, h, self.now)
+        self._emit()
+        return entry
+
+    def _verify(self, t, h, at):
+        for e in self.services:
+            if e["tool"] != label(t) or e["status"] != "verifying":
+                continue
+            e["progress"] = min(VERIFY, h.switches - e["mark"])
+            if e["progress"] < VERIFY:
+                continue
+            e["after"] = round(h.score)
+            if h.score >= HEALTHY:
+                e["status"] = "fixed"
+                self.note(at, t, "ok", f"Fix confirmed: health {e['before']} → {e['after']}")
+                self.alert(at, "fixed", t, f"{label(t)} is fixed", f"{e['text']} worked. Health {e['before']} → {e['after']}.", "ok")
+            else:
+                e["status"] = "persists"
+                self.note(at, t, "warn", f"Still below healthy after: {e['text'].lower()}")
+                self.alert(
+                    at,
+                    "care",
+                    t,
+                    f"{label(t)} still needs care",
+                    f"Health {e['after']}/100 after: {e['text'].lower()}. Try the next fix.",
+                    "warn",
+                )
 
     def _emit(self):
         for listener in list(self.listeners):
@@ -91,6 +190,8 @@ class Engine:
                 self.signals[event.tool]["pogo"] = self.signals[event.tool].get("pogo", 0) + 1
             text = event.message if event.kind in ("exception", "pogo") else f"Tool change stopped: toolhead {event.kind}"
             self.note(event.at, event.tool, "error", text)
+            title = f"Print paused: {label(event.tool)} couldn't latch" if event.tool else "Print paused"
+            self.alert(event.at, "pause", event.tool, title, "Reseat the toolhead, then resume safely in SnapSure.", "error")
 
     def _switch(self, sw):
         if sw.target != sw.source and sw.target is not None:
@@ -103,6 +204,7 @@ class Engine:
             h = self.health[t]
             settle = sw.settle.get(t)
             h.add_switch(settle, sw.retries.get(t, 0), sw.errors.get(t, 0))
+            self._verify(t, h, sw.end)
             if sw.retries.get(t):
                 n = sw.retries[t]
                 self.note(sw.end, t, "warn", f"Swap needed {n} {'retry' if n == 1 else 'retries'}")
@@ -114,6 +216,7 @@ class Engine:
         if sw.faulted:
             self.fault = None
             self.note(sw.end, sw.target, "ok", f"Recovered after {sw.duration:.0f} s, print resumed")
+            self.alert(sw.end, "pause", sw.target, "Print resumed", f"{label(sw.target)} latched and the print is running again.", "ok")
 
     def _milestones(self, t, h, at):
         seen = self.marks.setdefault(t, {"grade": "healthy", "drift": 0})
@@ -122,7 +225,12 @@ class Engine:
             words = {"healthy": "back to healthy", "watch": "needs watching", "service": "needs service"}
             level = {"healthy": "ok", "watch": "warn", "service": "error"}[current]
             self.note(at, t, level, f"Health {words[current]} ({round(h.score)}/100)")
+            worse = ("healthy", "watch", "service").index(current) > ("healthy", "watch", "service").index(seen["grade"])
             seen["grade"] = current
+            if worse:
+                found = next((f for f in diagnose(self.health, self.signals) if label(t) in f["tools"]), None)
+                reason = f" {found['title']}." if found else ""
+                self.alert(at, "care", t, f"{label(t)} {WORDS[current]}", f"Health {round(h.score)}/100.{reason}", level)
         for step in (35, 70, 100, 150):
             if h.drift() * 100 >= step > seen["drift"]:
                 self.note(at, t, "info", f"Latch time {step}% slower than baseline")
@@ -137,6 +245,7 @@ class Engine:
             "active_seconds": self.tracker.active_seconds,
             "print_seconds": self.tracker.print_seconds,
             "timeline": list(self.timeline),
+            "services": list(self.services),
             "health": {t: h.dump() for t, h in self.health.items()},
         }
         tmp = f"{path}.tmp"
@@ -155,6 +264,7 @@ class Engine:
         self.tracker.active_seconds.update(data.get("active_seconds", {}))
         self.tracker.print_seconds = data.get("print_seconds", 0.0)
         self.timeline.extend(data.get("timeline", []))
+        self.services.extend(data.get("services", []))
         for t, h in data.get("health", {}).items():
             if t in self.health:
                 self.health[t].restore(h)
@@ -227,6 +337,10 @@ class Engine:
             "overall": {"score": weakest, "grade": grade(weakest)},
             "tools": tools,
             "findings": diagnose(self.health, self.signals),
-            "timeline": list(reversed(self.timeline))[:40],
+            "timeline": [dict(e) for e in reversed(self.timeline)][:40],
             "recovery": self.recovery(),
+            "services": [dict(e) for e in self.services][:30],
+            "alerts": [dict(e) for e in self.alerts][:5],
+            "preflight": self.preflight,
+            "setup": self.setup,
         }

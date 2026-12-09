@@ -8,29 +8,32 @@ from aiohttp import web
 from . import __version__
 from .engine import Engine
 from .moonraker import Moonraker
+from .notify import Notifier
 from .record import write
 from .server import create_app
+from .settings import Settings, address
 from .twin_server import TwinPrinter, create_twin
 
 
-def address(value, default_port):
-    host, _, port = value.rpartition(":")
-    return (host or "0.0.0.0", int(port or default_port)) if ":" in value else (value, default_port)
-
-
 async def serve(args):
-    engine = Engine(name=args.name)
     store = Path(args.data).expanduser()
     store.parent.mkdir(parents=True, exist_ok=True)
+    settings = Settings.load(store.with_name("settings.json"))
+    changes = {k: v for k, v in (("printer", args.printer), ("name", args.name)) if v}
+    if changes:
+        settings.update(changes)
+        settings.save()
+    engine = Engine(name=settings.data["name"])
     engine.restore(store)
-    host, port = address(args.printer, 7125)
+    host, port = address(settings.printer, 7125) if settings.printer else (None, 7125)
     printer = Moonraker(engine, host, port)
-    app = create_app(engine, printer, after_action=lambda name: engine.save(store))
+    app = create_app(engine, printer, after_action=lambda name: engine.save(store), settings=settings, notifier=Notifier(settings))
     runner = web.AppRunner(app)
     await runner.setup()
     listen_host, listen_port = address(args.listen, 7130)
     await web.TCPSite(runner, listen_host, listen_port).start()
-    logging.info("SnapSure %s on http://%s:%s watching %s:%s", __version__, listen_host, listen_port, host, port)
+    watching = f"watching {host}:{port}" if host else "waiting for setup in the app"
+    logging.info("SnapSure %s on http://%s:%s, %s", __version__, listen_host, listen_port, watching)
 
     async def autosave():
         while True:
@@ -60,9 +63,9 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="watch a U1 and serve the SnapSure app")
-    run.add_argument("--printer", required=True, help="U1 address, e.g. 192.168.1.50 or 192.168.1.50:7125")
+    run.add_argument("--printer", help="U1 address, e.g. 192.168.1.50 (or set it up in the app)")
     run.add_argument("--listen", default="0.0.0.0:7130", help="where the app is served")
-    run.add_argument("--name", default="Snapmaker U1")
+    run.add_argument("--name", help="printer name shown in the app")
     run.add_argument("--data", default="~/.snapsure/state.json")
 
     tw = sub.add_parser("twin", help="run the U1 digital twin (a simulated Moonraker)")
