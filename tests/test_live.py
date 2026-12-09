@@ -3,9 +3,11 @@ import asyncio
 import aiohttp
 from aiohttp import web
 
+from snapsure.discover import discover
 from snapsure.engine import Engine
 from snapsure.moonraker import Moonraker
 from snapsure.server import create_app
+from snapsure.settings import Settings
 from snapsure.twin_server import TwinPrinter, create_twin
 
 
@@ -87,3 +89,47 @@ async def test_reconnects_after_the_printer_restarts(unused_tcp_port_factory):
         assert await until(lambda: not engine.connected, 10)
     finally:
         task.cancel()
+
+
+async def test_print_start_check_and_file_check_against_the_twin(unused_tcp_port_factory):
+    _, engine, base, parts = await stack(unused_tcp_port_factory, scenario="story", speed=4000, loop=False)
+    try:
+        assert await until(lambda: engine.preflight is not None, 20)
+        assert engine.preflight["file"] == "snapsure_demo_4color.gcode"
+        assert engine.preflight["swaps"] == 2401 and engine.preflight["verdict"] == "ready"
+        assert any(e["text"].startswith("Print check:") for e in engine.timeline)
+        async with aiohttp.ClientSession() as s:
+            files = await (await s.get(f"{base}/api/files")).json()
+            assert files["files"][0]["name"] == "snapsure_demo_4color.gcode"
+            result = await (await s.post(f"{base}/api/check", json={"file": "snapsure_demo_4color.gcode"})).json()
+            assert result["swaps"] == 2401 and len(result["tools"]) == 4
+    finally:
+        await stop(parts)
+
+
+async def test_first_run_setup_finds_and_connects_the_printer(unused_tcp_port_factory, tmp_path):
+    twin_port, app_port = unused_tcp_port_factory(), unused_tcp_port_factory()
+    twin_runner = await start(create_twin(TwinPrinter(speed=4000, loop=False)), twin_port)
+    engine = Engine()
+    client = Moonraker(engine, None, retry=0.1)
+
+    async def finder():
+        return await discover(hosts=["127.0.0.1"], port=twin_port)
+
+    settings = Settings(tmp_path / "settings.json")
+    app_runner = await start(create_app(engine, client, settings=settings, finder=finder), app_port)
+    task = asyncio.create_task(client.run())
+    base = f"http://127.0.0.1:{app_port}"
+    try:
+        async with aiohttp.ClientSession() as s:
+            assert (await (await s.get(f"{base}/api/state")).json())["setup"] is True
+            found = (await (await s.get(f"{base}/api/discover")).json())["printers"]
+            assert found == [{"address": f"127.0.0.1:{twin_port}", "name": "u1-digital-twin", "state": "ready"}]
+            r = await s.put(f"{base}/api/settings", json={"printer": found[0]["address"]})
+            assert r.status == 200
+        assert await until(lambda: engine.connected and engine.swaps > 5, 20)
+        assert engine.setup is False
+    finally:
+        task.cancel()
+        await app_runner.cleanup()
+        await twin_runner.cleanup()

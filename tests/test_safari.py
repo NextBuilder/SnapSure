@@ -123,3 +123,26 @@ def test_mac_safari(pw, safari, site):
     expect(page.locator("#view-activity")).to_be_visible()
     assert not errors
     page.context.close()
+
+
+def test_new_screens_fit_an_iphone(pw, safari, site):
+    page, errors = open_page(pw, safari, site, "iPhone 15 Pro")
+    page.add_style_tag(content=ISLAND)
+    page.locator('.tabs a[data-tab="check"]').tap()
+    expect(page.locator("#view-check")).to_be_visible()
+    page.locator("#check-files [data-plan]").first.tap()
+    expect(page.locator("#check-out .verdict")).to_be_visible()
+    assert no_sideways_scroll(page)
+    page.locator("#open-settings").tap()
+    sheet = page.locator("#set-sheet .sheet")
+    expect(sheet).to_be_visible()
+    sheet.evaluate("e => Promise.all(e.getAnimations().map(a => a.finished))")
+    box = sheet.bounding_box()
+    assert box["y"] >= 59 and box["y"] + box["height"] <= page.viewport_size["height"] - 34
+    page.locator("#st-test").tap()
+    toast = page.locator("#toast")
+    expect(toast).to_be_visible()
+    toast.evaluate("e => Promise.all(e.getAnimations().map(a => a.finished))")
+    assert toast.bounding_box()["y"] >= 59
+    assert not errors
+    page.context.close()

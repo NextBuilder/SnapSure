@@ -2,6 +2,7 @@ import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
 from snapsure.server import create_app
+from snapsure.settings import Settings
 from snapsure.twin import PARKED
 
 from .conftest import play
@@ -11,6 +12,18 @@ class FakePrinter:
     def __init__(self, error=None):
         self.sent = []
         self.error = error
+        self.targets = []
+
+    def target(self, host, port=7125):
+        self.targets.append((host, port))
+
+    async def files(self):
+        return [{"path": "dragon.gcode", "size": 2048, "modified": 1.0}]
+
+    async def plan(self, name):
+        if name != "dragon.gcode":
+            raise FileNotFoundError(f"The printer couldn't send {name}")
+        return {"file": name, "swaps": 3000, "hours": 20.0, "tools": {"T2": {"picks": 1500, "uses": 3000}}}
 
     async def gcode(self, script):
         if self.error:
@@ -19,8 +32,9 @@ class FakePrinter:
         return "ok"
 
 
-async def client(engine, printer=None, saved=None):
-    app = create_app(engine, printer, after_action=(saved.append if saved is not None else None))
+async def client(engine, printer=None, saved=None, **kwargs):
+    engine.connected = printer is not None
+    app = create_app(engine, printer, after_action=(saved.append if saved is not None else None), **kwargs)
     c = TestClient(TestServer(app))
     await c.start_server()
     return c
@@ -112,5 +126,90 @@ async def test_state_is_json_safe_for_every_scenario(scenario):
     c = await client(engine)
     try:
         assert (await c.get("/api/state")).status == 200
+    finally:
+        await c.close()
+
+
+async def test_check_a_plan_from_the_browser(story):
+    engine, _, _ = story
+    c = await client(engine)
+    try:
+        plan = {"file": "x.gcode", "swaps": "10", "hours": 1, "tools": {"T1": {"picks": 5, "uses": 10}, "T9": {"picks": 1, "uses": 1}}}
+        r = await c.post("/api/check", json={"plan": plan})
+        body = await r.json()
+        assert r.status == 200 and body["swaps"] == 10 and body["verdict"] == "ready"
+        assert [t["status"] for t in body["tools"]] == ["ok", "unused", "unused", "unused"]
+        assert (await c.post("/api/check", json={"plan": {"swaps": "lots"}})).status == 400
+        assert (await c.post("/api/check", json={})).status == 400
+        assert (await c.post("/api/check", data="not json")).status == 400
+        assert (await c.post("/api/check", json={"file": "dragon.gcode"})).status == 409
+    finally:
+        await c.close()
+
+
+async def test_check_a_file_on_the_printer(story):
+    engine, _, _ = story
+    c = await client(engine, FakePrinter())
+    try:
+        files = await (await c.get("/api/files")).json()
+        assert files["files"][0]["name"] == "dragon.gcode"
+        r = await c.post("/api/check", json={"file": "dragon.gcode"})
+        body = await r.json()
+        assert body["verdict"] == "fix" and body["tools"][1]["status"] == "service"
+        assert (await c.post("/api/check", json={"file": "missing.gcode"})).status == 404
+    finally:
+        await c.close()
+
+
+async def test_log_maintenance(story):
+    engine, _, _ = story
+    saved = []
+    c = await client(engine, saved=saved)
+    try:
+        r = await c.post("/api/services", json={"tool": "T2", "kind": "latch"})
+        body = await r.json()
+        assert r.status == 200 and body["entry"]["status"] == "verifying"
+        assert saved == ["service"]
+        state = await (await c.get("/api/state")).json()
+        assert state["services"][0]["tool"] == "T2"
+        assert (await c.post("/api/services", json={"tool": "T9", "kind": "latch"})).status == 400
+        assert (await c.post("/api/services", json={"tool": "T2", "kind": "polish"})).status == 400
+    finally:
+        await c.close()
+
+
+async def test_settings_change_the_printer_and_name(story, tmp_path):
+    engine, _, _ = story
+    printer = FakePrinter()
+    settings = Settings(tmp_path / "settings.json")
+    c = await client(engine, printer, settings=settings)
+    try:
+        first = await (await c.get("/api/settings")).json()
+        assert first["printer"] == "" and first["live"] and "version" in first
+        assert (await (await c.get("/api/state")).json())["setup"] is True
+        r = await c.put("/api/settings", json={"printer": "192.168.1.77", "name": "Desk U1"})
+        assert r.status == 200
+        assert printer.targets == [("192.168.1.77", 7125)]
+        state = await (await c.get("/api/state")).json()
+        assert state["setup"] is False and state["name"] == "Desk U1"
+        assert (tmp_path / "settings.json").exists()
+        bad = await c.put("/api/settings", json={"printer": "not an address!"})
+        assert bad.status == 400 and "IP address" in (await bad.json())["error"]
+        assert settings.printer == "192.168.1.77"
+    finally:
+        await c.close()
+
+
+async def test_discover_and_test_alert_without_a_notifier(story):
+    engine, _, _ = story
+
+    async def finder():
+        return [{"address": "192.168.1.50", "name": "u1", "state": "ready"}]
+
+    c = await client(engine, finder=finder)
+    try:
+        found = await (await c.get("/api/discover")).json()
+        assert found["printers"][0]["address"] == "192.168.1.50"
+        assert (await c.post("/api/alerts/test")).status == 409
     finally:
         await c.close()
