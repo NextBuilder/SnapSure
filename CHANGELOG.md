@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Print check: choose a G-code file, or one on the U1, and see whether every toolhead will make it. Runs by itself when a print starts.
+- Maintenance log: log a repair and SnapSure confirms within 25 swaps whether it worked. A full service resets wear for that toolhead only.
+- Phone alerts through ntfy when a toolhead needs care, a print pauses or resumes, a check finds a risk, or a fix is confirmed.
+- Setup and settings in the app: find the U1 on the network, connect, name it and set up alerts. `snapsure run` no longer needs `--printer`.
+- The demo now follows the whole story: a toolhead fails, the fixes are logged and each one is confirmed on the next print.
+- 138 automated tests.
+
 ## 0.1.0
 
 - SnapSure Core: tool-change tracker, per-toolhead health score, forecast and diagnosis for the Snapmaker U1, over Moonraker.
