@@ -7,3 +7,9 @@ dist/
 .coverage
 htmlcov/
 .ruff_cache/
+
+# KiCad
+*.lck
+*-backups/
+fp-info-cache
+*.kicad_prl

@@ -1,0 +1,6 @@
+(fp_lib_table
+  (version 7)
+
+  (lib (name "MiniUPS_Custom") (type "KiCad") (uri "${KIPRJMOD}/libraries/DockSense.pretty") (options "") (descr ""))
+  (lib (name "DockSense") (type "KiCad") (uri "${KIPRJMOD}/libraries/DockSense.pretty") (options "") (descr ""))
+  (lib (name "DockSense_LCSC") (type "KiCad") (uri "${KIPRJMOD}/libraries/DockSense_LCSC.pretty") (options "") (descr "")))
