@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nextbuilder.github.io/SnapSure/"><b>Live demo</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#overview">Overview</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#features">Features</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#getting-started">Getting started</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#how-it-works">How it works</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#docksense-hardware">DockSense</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#roadmap">Roadmap</a>
+  <a href="https://nextbuilder.github.io/SnapSure/"><b>Live demo</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#overview">Overview</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#docksense-hardware">DockSense</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#features">Features</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#getting-started">Getting started</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#how-it-works">How it works</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#roadmap">Roadmap</a>
 </p>
 
 <br>
@@ -22,6 +22,23 @@
 The U1's toolchanger is what makes it special, and a single bad swap can end a 20-hour print. The printer already notices a failed swap and retries it. What it can't tell you is that a toolhead is **getting worse**, which one it is, why, or what to fix. SnapSure answers all four.
 
 Nothing is flashed or modified. SnapSure reads the information your U1 already shares on your network, and the app works on any phone or computer.
+
+<br>
+
+## DockSense hardware
+
+<img src="hardware/docksense/images/family.png" alt="DockSense Rev A: the Hub board and four Sensor boards, matte black" width="100%">
+
+SnapSure also has its own hardware. **DockSense** puts a 3D Hall-effect sensor beside each of the U1's four docks, so SnapSure can see how deeply every toolhead seats and time each swap to the millisecond. A **Hub** with an ESP32-S3 reads four small **Sensor** boards over Qwiic cables and streams to SnapSure over Wi-Fi.
+
+<img src="hardware/docksense/images/boards.png" alt="DockSense Hub and Sensor boards, top and bottom" width="100%">
+
+| Board | What it does |
+|---|---|
+| **Hub** | ESP32-S3 with Wi-Fi, USB-C power with fuse and surge protection, two Qwiic ports |
+| **Sensor** | TI TMAG5273 3-axis Hall sensor at one dock, chains to the next over Qwiic |
+
+DockSense is optional. SnapSure works fully without it. The KiCad projects, manufacturing files and full specs are in [`hardware/docksense`](hardware/docksense/README.md).
 
 <br>
 
@@ -142,16 +159,6 @@ Every U1 toolhead reports whether it is on its dock or on the carriage, through 
 | `docs` | How it works, the digital twin and DockSense |
 | `hardware/docksense` | DockSense boards: KiCad projects and manufacturing files |
 | `tests` | Unit, end-to-end and in-browser tests |
-
-<br>
-
-## DockSense hardware
-
-<img src="hardware/docksense/images/family.png" alt="DockSense Rev A: the Hub board and four Sensor boards, matte black" width="100%">
-
-DockSense is an optional board set that adds a 3D Hall-effect sensor beside each dock, for seating depth and millisecond timing of every swap. A **Hub** with an ESP32-S3 reads four small **Sensor** boards over Qwiic and streams to SnapSure over Wi-Fi. SnapSure works fully without it.
-
-The KiCad projects, manufacturing files and renders are in [`hardware/docksense`](hardware/docksense/README.md).
 
 <br>
 
