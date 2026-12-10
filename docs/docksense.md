@@ -25,10 +25,21 @@ SnapSure's main signal comes from the U1's own detectors, which Klipper reports 
 
 A 3-axis sensor was chosen over a single-axis analog one because it reads the field's direction as well as its strength, so a toolhead that sits tilted on its dock looks different from one that sits shallow.
 
+## How SnapSure uses it
+
+The Hub reports a **park** event each time a toolhead settles on its dock, with how long it took and the field it settled at, and a **pick** event each time one leaves. SnapSure:
+
+- learns each dock's full-seating field as the median of its first 5 to 20 parks, and shows every later park as a percentage of it;
+- marks a dock **Watch** below 95% seated, or when parks take more than 1.5 times their early baseline, and **Service** below 88%, or after 3 shallow parks in a row;
+- adds a fix for a shallow or slow dock, sends a phone alert the first time a toolhead sits shallow, and notes when it seats fully again;
+- keeps each dock's baseline across restarts.
+
+The digital twin plays a Hub on `ws://127.0.0.1:7140/ws`. In its story, T2 sinks gradually to about 85% seated as its latch weakens, and seats fully again after the fix.
+
 ## Open questions that need a U1
 
 - Where the toolhead magnets sit relative to the dock bracket, and the field strength there.
 - Clearances around the docks for the Sensor boards and cables.
 - How large the field change is between a fully seated and a partly seated toolhead.
 
-These set the Sensor bracket design and the thresholds in the firmware. They are next on the [DockSense roadmap](../hardware/docksense/README.md#status).
+These set the Sensor bracket design, and confirm or tune the thresholds in the firmware and in SnapSure. They are next on the [DockSense roadmap](../hardware/docksense/README.md#status).

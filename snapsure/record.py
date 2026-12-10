@@ -2,7 +2,7 @@ import json
 
 from .engine import Engine
 from .preflight import assess, scan
-from .twin import Simulator
+from .twin import DockTwin, Simulator
 
 FOLLOWUP = ("snapsure_demo_followup.gcode", 480)
 REPAIRS = (("extruder1", "latch"), ("extruder2", "contacts"), ("extruder3", "full"))
@@ -20,6 +20,10 @@ def record(scenario="story", seed=7, frames=48):
 
     engine.file_hooks.append(lambda name: engine.set_preflight(assess(plan_for(name), engine.state())))
     engine.load(sim.initial(), sim.t)
+    docks = DockTwin(sim, seed)
+    for message in docks.hello(sim.t):
+        engine.dock_message(message)
+    engine.dock_link(True)
     out = []
     captured = -1
 
@@ -36,6 +40,8 @@ def record(scenario="story", seed=7, frames=48):
                 sim.recover()
                 continue
             engine.update(diff, t)
+            for message in docks.observe(diff, t):
+                engine.dock_message(message)
             if out[-1]["tag"] == "fault" and engine.tracker.transition is None:
                 capture("recovered")
             elif engine.swaps % every == 0 and engine.swaps != captured:

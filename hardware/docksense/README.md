@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#the-boards">The boards</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#wiring">Wiring</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#ordering">Ordering</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#files">Files</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#status">Status</a>
+  <a href="#overview">Overview</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#the-boards">The boards</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#wiring">Wiring</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#firmware">Firmware</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#ordering">Ordering</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#files">Files</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#status">Status</a>
 </p>
 
 <br>
@@ -110,6 +110,48 @@ All four Sensors share one I²C bus, so any order works. Plug a cable into a Sen
 
 <br>
 
+## Firmware
+
+The Hub's firmware is in [`firmware`](firmware). It is a [PlatformIO](https://platformio.org) project for the ESP32-S3-Tiny, written with the Arduino framework.
+
+**What it does**
+
+- Reads all four TMAG5273 sensors over I²C at 400 kHz in a tight loop, and reports its read rate to SnapSure.
+- Turns each dock's field into **park** and **pick** events. A park is timed from the moment a toolhead's magnet arrives until the field holds steady within 2% for 20 ms. A pick is timed from the moment the field starts to drop until the dock is empty.
+- Streams those events, and a snapshot of every dock 10 times a second, to SnapSure over a WebSocket.
+- Joins your Wi-Fi through a setup page, appears on the network as `docksense.local`, and updates over the air.
+
+**Flash it for the first time**
+
+The ESP32-S3-Tiny has no USB port of its own on the Hub, so flash it once with Waveshare's USB adapter board and FPC cable (sold together as the ESP32-S3-Tiny-Kit), before or after soldering it on:
+
+```bash
+cd hardware/docksense/firmware
+pio run -e docksense-hub -t upload
+```
+
+**Connect it**
+
+1. Power the Hub from USB-C. It opens a Wi-Fi network called **DockSense-Setup**.
+2. Join it from your phone, pick your home Wi-Fi and enter its password.
+3. In SnapSure, open **Settings** and type `docksense.local` as the DockSense Hub address. You can also start SnapSure with `snapsure run --docksense docksense.local`.
+
+Later updates go over Wi-Fi: `pio run -e docksense-hub-ota -t upload`.
+
+**What it sends**
+
+Every message is one JSON object over `ws://docksense.local/ws`:
+
+| Message | When | Fields |
+|---|---|---|
+| `hello` | On connect | `device`, `firmware`, `docks`, `rate_hz` |
+| `sample` | 10 times a second | `docks`: `dock`, `ok`, `b` (mT), `x`, `y`, `z`, `state` |
+| `event` | Every park and pick | `dock`, `kind` (`park` or `pick`), `ms`, and `b` (mT) for a park |
+
+SnapSure learns each dock's full-seating field over its first parks, then shows every later park as a percentage of it.
+
+<br>
+
 ## Ordering
 
 Each board has a ready-to-upload `production` folder. The files are manufacturer-neutral and work with JLCPCB, PCBWay and other fabs.
@@ -158,6 +200,7 @@ hardware/docksense
 │   ├── DockSense Sensor.kicad_sch
 │   ├── DockSense Sensor.kicad_pcb
 │   └── production                  Gerbers, BOMs for T1–T4, placement, schematic PDF
+├── firmware                        Hub firmware, PlatformIO project
 └── images                          Renders used in this README
 ```
 
@@ -175,8 +218,9 @@ DockSense is at **Revision A**. The design is complete and ready to order. Next:
 
 - [x] Schematic, layout and silkscreen for the Hub and Sensor
 - [x] Manufacturing files for the Hub and all four Sensor versions
+- [x] Firmware for the Hub, streaming readings to SnapSure Core
+- [x] DockSense in the SnapSure app and the digital twin
 - [ ] Build the first set and bring it up
-- [ ] Firmware for the Hub, streaming readings to SnapSure Core
 - [ ] Measure sensor placement and field strength on a real U1
 - [ ] 3D-printed brackets that clip each Sensor to its dock
 

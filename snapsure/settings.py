@@ -6,6 +6,7 @@ import re
 EVENTS = ("care", "pause", "check", "fixed")
 DEFAULTS = {
     "printer": "",
+    "docksense": "",
     "name": "Snapmaker U1",
     "alerts": {"server": "https://ntfy.sh", "topic": "", "events": list(EVENTS)},
 }
@@ -49,6 +50,11 @@ class Settings:
             if printer and not HOST.match(printer):
                 raise ValueError("Enter the printer's IP address, like 192.168.1.50")
             data["printer"] = printer
+        if "docksense" in patch:
+            hub = str(patch["docksense"]).strip()
+            if hub and not HOST.match(hub):
+                raise ValueError("Enter the DockSense Hub's address, like docksense.local or 192.168.1.60")
+            data["docksense"] = hub
         if "name" in patch:
             name = str(patch["name"]).strip()
             if not 0 < len(name) <= 40:
@@ -74,6 +80,10 @@ class Settings:
     @property
     def printer(self):
         return self.data["printer"]
+
+    @property
+    def docksense(self):
+        return self.data["docksense"]
 
     @property
     def alerts(self):

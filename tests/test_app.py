@@ -91,7 +91,8 @@ def test_toolhead_sheet_opens_and_closes(browser, site):
     sheet = page.locator("#tool-sheet")
     assert sheet.is_visible()
     assert page.locator("#th-title").inner_text() == "Toolhead 2"
-    assert page.locator("#tool-body .m").count() == 4
+    assert page.locator("#tool-body .m").count() == 6
+    assert "DockSense" in page.locator("#tool-body .dock-h").inner_text()
     page.keyboard.press("Escape")
     assert not sheet.is_visible()
     page.locator("#stage .pin").nth(2).click()

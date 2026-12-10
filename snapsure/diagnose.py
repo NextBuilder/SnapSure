@@ -65,6 +65,30 @@ GUIDES = {
         ],
         "link": WIKI + "u1_toolhead_parking_failure",
     },
+    "seating": {
+        "title": "Toolhead sits shallow on its dock",
+        "cause": (
+            "DockSense measures a weaker magnetic field than this toolhead's own baseline when it parks, "
+            "so it is no longer sitting fully on its dock."
+        ),
+        "steps": [
+            "Check the dock and the back of the toolhead for filament, support material or print debris.",
+            "Clean the three steel balls and their seats, then apply a thin layer of the white lithium grease from the U1 tool kit.",
+            "Slide the toolhead fully onto its dock by hand and check it sits flat.",
+            "Watch the seating depth in SnapSure return to 95% or more over the next parks.",
+        ],
+        "link": WIKI + "u1_toolhead_parking_failure",
+    },
+    "parking": {
+        "title": "Toolhead parks slowly",
+        "cause": "DockSense times each park at the dock, and this toolhead now takes much longer to settle than it did at first.",
+        "steps": [
+            "Check the dock for debris and make sure nothing drags on the toolhead as it slides in.",
+            "Clean and re-grease the steel balls on this toolhead.",
+            "Adjust the pick and park coordinates if parking stays slow.",
+        ],
+        "link": WIKI + "u1_how_to_adjust_the_pick_and_park_coordinates",
+    },
     "maintenance": {
         "title": "Routine maintenance is due soon",
         "cause": "This toolhead is close to Snapmaker's maintenance interval for tool changes.",

@@ -11,7 +11,7 @@ LOST = {"state": "UNKNOWN", "park_pin": False, "active_pin": False, "grab_valid_
 
 
 def healthy():
-    return {"settle": lambda p: 0.33, "retry": lambda p: 0.0004, "glitch": lambda p: 0.0}
+    return {"settle": lambda p: 0.33, "retry": lambda p: 0.0004, "glitch": lambda p: 0.0, "seat": lambda p: 1.0}
 
 
 def weakening():
@@ -19,6 +19,7 @@ def weakening():
         "settle": lambda p: 0.33 + 1.1 * max(0.0, p - 0.35) ** 1.6,
         "retry": lambda p: 0.0004 + 0.12 * max(0.0, p - 0.55) ** 1.5,
         "glitch": lambda p: 0.0,
+        "seat": lambda p: 1.0 - 0.24 * max(0.0, p - 0.35) ** 1.2,
     }
 
 
@@ -27,6 +28,7 @@ def dirty_contacts():
         "settle": lambda p: 0.34,
         "retry": lambda p: 0.0004 + (0.004 if p > 0.7 else 0.0),
         "glitch": lambda p: 0.0 if p < 0.55 else 14.0 * (p - 0.55) / 0.45,
+        "seat": lambda p: 1.0,
     }
 
 
@@ -58,6 +60,7 @@ class Simulator:
         self.paused = False
         self.failed = None
         self.pending = []
+        self.progress = 0.0
         self.status = {
             "toolhead": {"extruder": "extruder"},
             "print_stats": {"state": "standby", "filename": filename, "print_duration": 0.0},
@@ -95,7 +98,7 @@ class Simulator:
         fresh = healthy()
         profile = dict(self.profiles[tool])
         if kind in ("latch", "full"):
-            profile.update(settle=fresh["settle"], retry=fresh["retry"])
+            profile.update(settle=fresh["settle"], retry=fresh["retry"], seat=fresh["seat"])
         if kind in ("contacts", "full"):
             profile.update(glitch=fresh["glitch"])
         self.profiles[tool] = profile
@@ -152,6 +155,7 @@ class Simulator:
         active = "extruder"
         for i in range(self.total):
             p = i / self.total
+            self.progress = p
             yield from self._print(active, self.rng.uniform(6.0, 28.0), p)
             target = self.rng.choice([t for t in TOOLS if t != active])
             fail = bool(self.fail) and i == self.total - 1 and self.fail != active
@@ -219,3 +223,58 @@ class Simulator:
         yield from self._set({"print_stats": {"state": "printing"}, "exception_manager": {"exceptions": []}}, 8.0)
         yield from self._set({tool: dict(SEATING)}, 1.0)
         yield from self._set({tool: dict(ATTACHED, **self._count(tool, "switch_count"))}, self._jitter(0.33))
+
+
+FIELDS = {"extruder": 41.8, "extruder1": 39.6, "extruder2": 43.1, "extruder3": 40.4}
+
+
+def docked(status):
+    return bool(status.get("park_pin")) and not status.get("active_pin")
+
+
+class DockTwin:
+    """Plays a DockSense Hub alongside the digital twin, speaking the Hub's own protocol."""
+
+    def __init__(self, sim, seed=7):
+        self.sim = sim
+        self.rng = random.Random(seed * 31 + 5)
+        self.where = {t: docked(sim.status[t]) for t in TOOLS}
+
+    def rebind(self, sim):
+        self.sim = sim
+        self.where = {t: docked(sim.status[t]) for t in TOOLS}
+
+    def field(self, tool):
+        seat = self.sim.profiles[tool].get("seat", lambda p: 1.0)(self.sim.progress)
+        return FIELDS[tool] * seat * self.rng.uniform(0.994, 1.006)
+
+    def sample(self, t):
+        docks = []
+        for i, tool in enumerate(TOOLS):
+            here = self.where[tool]
+            field = self.field(tool) if here else self.rng.uniform(0.2, 0.6)
+            docks.append({"dock": i + 1, "ok": True, "b": round(field, 2), "state": "docked" if here else "empty"})
+        return {"type": "sample", "t": int(t * 1000), "docks": docks}
+
+    def hello(self, t):
+        return [{"type": "hello", "device": "docksense-twin", "firmware": "twin", "docks": len(TOOLS)}, self.sample(t)]
+
+    def observe(self, diff, t):
+        out = []
+        for i, tool in enumerate(TOOLS):
+            if tool not in diff:
+                continue
+            now = docked(self.sim.status[tool])
+            if now == self.where[tool]:
+                continue
+            self.where[tool] = now
+            if now:
+                settle = self.sim.profiles[tool]["settle"](self.sim.progress)
+                ms = settle * 1000 * 0.55 * self.rng.uniform(0.9, 1.1)
+                field = round(self.field(tool), 2)
+                out.append({"type": "event", "t": int(t * 1000), "dock": i + 1, "kind": "park", "ms": round(ms, 1), "b": field})
+            else:
+                out.append({"type": "event", "t": int(t * 1000), "dock": i + 1, "kind": "pick", "ms": round(self.rng.uniform(80, 105), 1)})
+        if out:
+            out.append(self.sample(t))
+        return out

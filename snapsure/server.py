@@ -8,6 +8,7 @@ from aiohttp import WSMsgType, web
 
 from . import __version__
 from .discover import discover
+from .docksense import PORT as DOCK_PORT
 from .engine import SERVICES
 from .model import label
 from .preflight import assess
@@ -70,7 +71,7 @@ async def body_of(request):
     return data
 
 
-def create_app(engine, printer=None, after_action=None, settings=None, notifier=None, finder=discover):
+def create_app(engine, printer=None, after_action=None, settings=None, notifier=None, finder=discover, docks=None):
     settings = settings or Settings()
     hub = Hub(engine)
     app = web.Application()
@@ -143,7 +144,7 @@ def create_app(engine, printer=None, after_action=None, settings=None, notifier=
 
     async def put_settings(request):
         body = await body_of(request)
-        before = settings.printer
+        before, hub_before = settings.printer, settings.docksense
         try:
             settings.update(body)
         except ValueError as err:
@@ -152,6 +153,8 @@ def create_app(engine, printer=None, after_action=None, settings=None, notifier=
         engine.name = settings.data["name"]
         if printer is not None and settings.printer != before:
             printer.target(*address(settings.printer, 7125) if settings.printer else (None,))
+        if docks is not None and settings.docksense != hub_before:
+            docks.target(*address(settings.docksense, DOCK_PORT) if settings.docksense else (None,))
         engine.setup = printer is not None and not settings.printer
         engine._emit()
         return web.json_response({"ok": True, "settings": settings_view()})
