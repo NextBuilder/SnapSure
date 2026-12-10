@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nextbuilder.github.io/SnapSure/"><b>Live demo</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#overview">Overview</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#features">Features</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#getting-started">Getting started</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#how-it-works">How it works</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#roadmap">Roadmap</a>
+  <a href="https://nextbuilder.github.io/SnapSure/"><b>Live demo</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#overview">Overview</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#features">Features</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#getting-started">Getting started</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#how-it-works">How it works</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#docksense-hardware">DockSense</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#roadmap">Roadmap</a>
 </p>
 
 <br>
@@ -140,7 +140,18 @@ Every U1 toolhead reports whether it is on its dock or on the carriage, through 
 | `snapsure/web` | The SnapSure app |
 | `klipper` | Optional macros for the printer |
 | `docs` | How it works, the digital twin and DockSense |
+| `hardware/docksense` | DockSense boards: KiCad projects and manufacturing files |
 | `tests` | Unit, end-to-end and in-browser tests |
+
+<br>
+
+## DockSense hardware
+
+<img src="hardware/docksense/images/family.png" alt="DockSense Rev A: the Hub board and four Sensor boards, matte black" width="100%">
+
+DockSense is an optional board set that adds a 3D Hall-effect sensor beside each dock, for seating depth and millisecond timing of every swap. A **Hub** with an ESP32-S3 reads four small **Sensor** boards over Qwiic and streams to SnapSure over Wi-Fi. SnapSure works fully without it.
+
+The KiCad projects, manufacturing files and renders are in [`hardware/docksense`](hardware/docksense/README.md).
 
 <br>
 
@@ -180,7 +191,8 @@ pytest
 - [x] Phone alerts through ntfy
 - [x] Setup and settings in the app
 - [ ] Validate on a real U1 and tune scores with measured data
-- [ ] DockSense: an optional board with a sensor at each dock for millisecond swap timing ([design notes](docs/docksense.md))
+- [x] DockSense boards designed, Rev A ready to order ([hardware](hardware/docksense/README.md))
+- [ ] DockSense firmware and validation on a real U1
 - [ ] Automatic pick-and-park calibration
 
 <br>

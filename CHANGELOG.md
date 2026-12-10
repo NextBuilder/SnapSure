@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- DockSense Rev A hardware: KiCad 10 projects for the Hub (ESP32-S3) and the Sensor (TMAG5273, four address versions), with Gerbers, BOMs, placement files, schematic PDFs and renders in `hardware/docksense`.
+
 ## 0.2.0
 
 - Print check: choose a G-code file, or one on the U1, and see whether every toolhead will make it. Runs by itself when a print starts.
