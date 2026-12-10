@@ -2,7 +2,8 @@ import json
 import os
 from collections import deque
 
-from .diagnose import diagnose
+from .diagnose import ORDER, diagnose
+from .docksense import Docks
 from .health import ToolHealth
 from .model import HEALTHY, TOOLS, grade, grip, label, sticky
 from .preflight import headline
@@ -49,6 +50,7 @@ class Engine:
         self.preflight = None
         self.file = None
         self.setup = False
+        self.docks = Docks(tools)
 
     def load(self, status, t):
         self.tracker.load(status, t)
@@ -147,6 +149,18 @@ class Engine:
                     f"Health {e['after']}/100 after: {e['text'].lower()}. Try the next fix.",
                     "warn",
                 )
+
+    def dock_message(self, msg):
+        for kind, tool, level, text, detail in self.docks.ingest(msg):
+            self.note(self.now, tool, level, text)
+            if kind == "care":
+                self.alert(self.now, "care", tool, f"{label(tool)} sits shallow on its dock", detail, "warn")
+        self._emit()
+
+    def dock_link(self, connected):
+        if self.docks.connected != connected:
+            self.docks.connected = connected
+            self._emit()
 
     def _emit(self):
         for listener in list(self.listeners):
@@ -247,6 +261,7 @@ class Engine:
             "timeline": list(self.timeline),
             "services": list(self.services),
             "health": {t: h.dump() for t, h in self.health.items()},
+            "docks": self.docks.dump(),
         }
         tmp = f"{path}.tmp"
         with open(tmp, "w") as f:
@@ -265,6 +280,7 @@ class Engine:
         self.tracker.print_seconds = data.get("print_seconds", 0.0)
         self.timeline.extend(data.get("timeline", []))
         self.services.extend(data.get("services", []))
+        self.docks.restore(data.get("docks"))
         for t, h in data.get("health", {}).items():
             if t in self.health:
                 self.health[t].restore(h)
@@ -336,11 +352,12 @@ class Engine:
             },
             "overall": {"score": weakest, "grade": grade(weakest)},
             "tools": tools,
-            "findings": diagnose(self.health, self.signals),
+            "findings": sorted(diagnose(self.health, self.signals) + self.docks.findings(), key=lambda f: ORDER[f["severity"]]),
             "timeline": [dict(e) for e in reversed(self.timeline)][:40],
             "recovery": self.recovery(),
             "services": [dict(e) for e in self.services][:30],
             "alerts": [dict(e) for e in self.alerts][:5],
             "preflight": self.preflight,
             "setup": self.setup,
+            "docksense": self.docks.state(),
         }

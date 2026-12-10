@@ -174,6 +174,21 @@ button.row, .pick, .opt { width: 100%; }
 .feed .who { font-weight: 700; margin-right: 6px; }
 .feed time { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
 </style>
+<style>
+.docks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dsk { display: grid; gap: 4px; padding: 12px 12px 13px; border-radius: 18px; background: var(--well); text-align: left; transition: transform .15s; }
+.dsk:active { transform: scale(.98); }
+.dsk .id { font-size: 13px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; }
+.dsk .id i { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); }
+.dsk .seat { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--ink); }
+.dsk .seat small { font-size: 12px; color: var(--ink-3); font-weight: 600; margin-left: 1px; }
+.dsk .bar { width: 100%; margin: 2px 0 4px; }
+.dsk .t { font-size: 12px; color: var(--ink-2); }
+.dsk .t b { color: var(--ink); font-weight: 600; }
+.dsk .w { font-size: 12px; color: var(--ink-3); }
+.ds-note { margin: 12px 2px 0; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 520px) { .docks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
 <section class="view" id="view-device" aria-label="Device">
   <div class="layout">
     <article class="card device" aria-labelledby="dev-name">
@@ -196,6 +211,11 @@ button.row, .pick, .opt { width: 100%; }
       <article class="card sec">
         <div class="sec-h"><h3>Toolheads</h3><span class="more">Tap for details</span></div>
         <div class="heads" id="heads"></div>
+      </article>
+      <article class="card sec" id="ds-card" hidden>
+        <div class="sec-h"><h3>DockSense</h3><span class="chip" id="ds-chip"><i></i>Live</span></div>
+        <div class="docks" id="docks"></div>
+        <p class="ds-note" id="ds-note"></p>
       </article>
       <article class="card sec">
         <div class="sec-h"><h3>Needs attention</h3><button class="more" data-go="fixes">All fixes<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
@@ -241,6 +261,7 @@ button.row, .pick, .opt { width: 100%; }
 .btn.primary { background: var(--blue); color: #fff; }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .all-feed { padding: 18px; }
+.dock-h { margin: 18px 2px 10px; font-size: 15px; font-weight: 700; }
 </style>
 <style>
 .drop { position: relative; display: grid; justify-items: center; gap: 4px; padding: 30px 18px 26px; border-radius: 20px; border: 2px dashed #D3DAE3; background: var(--well); text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
@@ -641,7 +662,38 @@ function renderDevice(s) {
     drawTrend(ct);
   }
   $("latest").innerHTML = feed(s, 4);
+  renderDocks(s);
   renderPf(s);
+}
+
+function seatScale(v) { return Math.max(0, Math.min(100, ((v - 75) / 25) * 100)); }
+function renderDocks(s) {
+  const ds = s.docksense;
+  $("ds-card").hidden = !ds;
+  if (!ds) return;
+  const live = ui.mode === "demo" ? ["info", "Demo"] : ds.connected ? ["healthy", "Live"] : ["watch", "Offline"];
+  $("ds-chip").className = `chip ${live[0]}`;
+  $("ds-chip").innerHTML = `<i></i>${live[1]}`;
+  const box = $("docks");
+  if (box.children.length !== ds.docks.length) {
+    box.innerHTML = ds.docks.map((d) => `<button class="dsk" data-id="${d.id}"></button>`).join("");
+    box.querySelectorAll(".dsk").forEach((b) => b.addEventListener("click", () => openTool(b.dataset.id)));
+  }
+  ds.docks.forEach((d, i) => {
+    const b = box.children[i];
+    const seat = d.seat == null ? "—" : Math.round(d.seat);
+    const here = !d.ok ? "No sensor" : d.state === "docked" ? "On its dock" : d.state === "empty" ? "On the carriage" : "Waiting";
+    b.className = `dsk ${d.grade}`;
+    b.setAttribute("aria-label", `${d.id} dock: ${d.learning ? "learning" : `${seat}% seated`}, ${here}`);
+    b.innerHTML = `<div class="id">${d.id}<i></i></div>
+      <div class="seat num">${d.learning ? "—" : seat}<small>${d.learning ? "" : "% seated"}</small></div>
+      <div class="bar"><span style="width:${d.learning || d.seat == null ? 0 : seatScale(d.seat)}%"></span></div>
+      <div class="t">Park <b class="num">${d.park_ms == null ? "—" : `${Math.round(d.park_ms)} ms`}</b></div>
+      <div class="t">Pick <b class="num">${d.pick_ms == null ? "—" : `${Math.round(d.pick_ms)} ms`}</b></div>
+      <div class="w">${d.learning ? `Learning, ${d.parks} of 5 parks` : here}</div>`;
+  });
+  const learning = ds.docks.some((d) => d.learning);
+  $("ds-note").textContent = learning ? "DockSense learns each dock's full seating over its first parks." : "Seating depth is measured at each dock, against that dock's own baseline.";
 }
 
 function feed(s, n) {
@@ -715,6 +767,7 @@ function renderTool(s) {
       <div class="m"><div class="top">Contact drops</div><b class="num">${fmt(t.glitches_per_h, 1)}<small>/hour</small></b><em class="${t.glitches_per_h >= 3 ? "bad" : t.glitches_per_h >= 0.5 ? "warn" : ""}">${t.glitches} in total</em></div>
       <div class="m"><div class="top">Since service</div><b class="num">${fmt(t.since_maintenance)}<small>swaps</small></b><em class="${wear >= 85 ? "warn" : ""}">${wear}% of ${fmt(t.maintenance_threshold)}</em></div>
     </div>
+    ${dockRows(s, t.id)}
     <div class="costs"><h4>What's costing points</h4>${costs.length ? `<div class="cbar">${costs.map(([k, v]) => `<span style="width:${v}%;background:${PARTS[k][1]}"></span>`).join("")}</div><div class="legend">${costs.map(([k, v]) => `<span><i style="background:${PARTS[k][1]}"></i>${PARTS[k][0]} −${Math.round(v)}</span>`).join("")}</div>` : '<p class="empty">Nothing. This toolhead is in perfect shape.</p>'}</div>
     ${serviceRows(s, t.id)}
     <div class="sheet-actions">
@@ -726,6 +779,17 @@ function renderTool(s) {
   $("th-log").addEventListener("click", () => { ui.picking = true; ui.toolMsg = null; renderTool(ui.state); $("tool-body").querySelector(".opt").focus(); });
   if (fix) $("th-fix").addEventListener("click", () => { closeTool(); ui.openFix = fix.id; go("fixes"); });
   if ($("th-done")) $("th-done").addEventListener("click", closeTool);
+}
+
+function dockRows(s, id) {
+  const d = s.docksense && s.docksense.docks.find((x) => x.id === id);
+  if (!d) return "";
+  const seat = d.learning || d.seat == null ? "—" : Math.round(d.seat);
+  const slow = d.park_ms_baseline && d.park_ms_typical > 1.5 * d.park_ms_baseline;
+  return `<h4 class="dock-h">At the dock, by DockSense</h4><div class="grid2">
+      <div class="m"><div class="top">Seating depth</div><b class="num">${seat}<small>${d.learning ? "" : "%"}</small></b><em class="${d.grade === "service" ? "bad" : d.grade === "watch" && d.seat < 95 ? "warn" : ""}">${d.learning ? `Learning, ${d.parks} of 5 parks` : d.seat < 95 ? "Not fully on its dock" : "Fully seated"}</em></div>
+      <div class="m"><div class="top">Park time</div><b class="num">${d.park_ms_typical ?? "—"}<small>ms</small></b><em class="${slow ? "warn" : ""}">${d.park_ms_baseline == null ? "Learning baseline" : slow ? `Slower than ${d.park_ms_baseline} ms` : `Baseline ${d.park_ms_baseline} ms`}</em></div>
+    </div>`;
 }
 
 function renderFixes(s) {
@@ -1012,6 +1076,9 @@ function renderSettings() {
     <div class="field"><label for="st-name">Name</label><input class="inp" id="st-name" value="${esc(st.name)}" maxlength="40" ${dis}></div>
     <div class="field"><label for="st-printer">IP address</label><div class="inline"><input class="inp" id="st-printer" value="${esc(st.printer)}" placeholder="192.168.1.50" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" ${dis}><button class="btn" id="st-find" ${dis}>Find</button></div></div>
     <div class="found" id="st-found" style="width:100%"></div>
+    <h3 class="set-h">DockSense</h3>
+    <p class="set-p">Optional hardware that measures how each toolhead seats on its dock. Leave empty if you don't have it.</p>
+    <div class="field"><label for="st-docksense">Hub address</label><input class="inp" id="st-docksense" value="${esc(st.docksense || "")}" placeholder="docksense.local" autocomplete="off" autocapitalize="off" spellcheck="false" ${dis}></div>
     <h3 class="set-h">Phone alerts</h3>
     <p class="set-p">Get a notification when something needs you, through the free ntfy app.</p>
     <ol class="steps-mini"><li>Install ntfy from the <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">App Store</a> or <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Google Play</a>.</li><li>Subscribe to the topic below.</li><li>Send a test alert.</li></ol>
@@ -1035,6 +1102,7 @@ function settingsForm() {
   return {
     name: $("st-name").value,
     printer: $("st-printer").value,
+    docksense: $("st-docksense").value,
     alerts: { topic: $("st-topic").value, server: $("st-server").value, events: [...document.querySelectorAll("[data-event]")].filter((x) => x.checked).map((x) => x.dataset.event) },
   };
 }

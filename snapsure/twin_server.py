@@ -4,7 +4,7 @@ import time
 
 from aiohttp import WSMsgType, web
 
-from .twin import Simulator
+from .twin import DockTwin, Simulator
 
 SIM = web.AppKey("sim", asyncio.Task)
 
@@ -18,6 +18,8 @@ class TwinPrinter:
         self.swaps = swaps
         self.sim = Simulator(scenario, seed, swaps)
         self.sockets = set()
+        self.docks = DockTwin(self.sim, seed)
+        self.dock_sockets = set()
         self.files = {}
         self.created = time.time()
 
@@ -32,6 +34,12 @@ class TwinPrinter:
     async def broadcast(self, diff, eventtime):
         message = json.dumps({"jsonrpc": "2.0", "method": "notify_status_update", "params": [diff, eventtime]})
         await asyncio.gather(*(ws.send_str(message) for ws in list(self.sockets)), return_exceptions=True)
+        await self.send_docks(self.docks.observe(diff, eventtime))
+
+    async def send_docks(self, messages):
+        for message in messages:
+            text = json.dumps(message)
+            await asyncio.gather(*(ws.send_str(text) for ws in list(self.dock_sockets)), return_exceptions=True)
 
     async def run(self):
         while True:
@@ -51,6 +59,7 @@ class TwinPrinter:
             self.sim = Simulator(self.scenario, self.seed, self.swaps)
             self.files = {}
             self.sim.t = last + 60
+            self.docks.rebind(self.sim)
             for name in self.sim.status:
                 if name.startswith("extruder"):
                     for key in ("switch_count", "retry_count", "error_count", "last_maintenance_count"):
@@ -99,6 +108,30 @@ class TwinPrinter:
         finally:
             self.sockets.discard(ws)
         return ws
+
+    async def dock_socket(self, request):
+        ws = web.WebSocketResponse(heartbeat=20)
+        await ws.prepare(request)
+        self.dock_sockets.add(ws)
+        try:
+            for message in self.docks.hello(self.sim.t):
+                await ws.send_json(message)
+            async for _ in ws:
+                pass
+        finally:
+            self.dock_sockets.discard(ws)
+        return ws
+
+
+def create_dock_twin(printer):
+    app = web.Application()
+    app.router.add_get("/ws", printer.dock_socket)
+
+    async def close(app):
+        await asyncio.gather(*(ws.close() for ws in list(printer.dock_sockets)), return_exceptions=True)
+
+    app.on_shutdown.append(close)
+    return app
 
 
 def create_twin(printer):

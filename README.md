@@ -50,6 +50,8 @@ Nothing is flashed or modified. SnapSure reads the information your U1 already s
 
 The **Hub** pairs an ESP32-S3 with USB-C power, a fuse and surge protection, and sends every reading to SnapSure over Wi-Fi. Each **Sensor** carries a TI TMAG5273 3-axis Hall sensor on a board just 12 × 22 mm, and passes the bus on to the next one through a single Qwiic cable. Four versions of the chip give each dock its own address, so the whole set works on one bus with no setup.
 
+In the app, DockSense adds a card for the four docks, the seating depth and park time to each toolhead's details, and a fix when a toolhead starts sitting shallow. Add the Hub's address in **Settings** and it joins in.
+
 Matte black, both sides finished, and ready to order. DockSense is optional, and SnapSure works fully without it. [Explore the DockSense hardware](hardware/docksense/README.md).
 
 <br>
@@ -133,10 +135,10 @@ Install the ntfy app, open **Settings** in SnapSure, tap **New** to make a priva
 
 ```bash
 snapsure twin --speed 50
-snapsure run --printer 127.0.0.1:7125
+snapsure run --printer 127.0.0.1:7125 --docksense 127.0.0.1:7140
 ```
 
-This plays a 13-hour, four-colour print in which one toolhead's latch slowly weakens, another starts losing contact and a third nears its maintenance interval. The twin also serves the print's G-code, so the print check works too.
+This plays a 13-hour, four-colour print in which one toolhead's latch slowly weakens, another starts losing contact and a third nears its maintenance interval. The twin also serves the print's G-code, so the print check works too, and plays a DockSense Hub, so you can see each toolhead's seating depth and park timing without the hardware.
 
 **Optional: recovery macros**
 
@@ -162,10 +164,11 @@ Every U1 toolhead reports whether it is on its dock or on the carriage, through 
 | `snapsure/engine.py` | Brings it together and keeps the timeline |
 | `snapsure/moonraker.py` | Connects to the U1 and follows its updates |
 | `snapsure/server.py` | Serves the app, its live connection and its API |
+| `snapsure/docksense.py` | Seating depth and park timing from the DockSense Hub |
 | `snapsure/notify.py` | Phone alerts through ntfy |
 | `snapsure/settings.py` | Printer and alert settings, saved next to the data |
 | `snapsure/discover.py` | Finds U1 printers on your network |
-| `snapsure/twin.py` | The U1 digital twin and its failure scenarios |
+| `snapsure/twin.py` | The U1 digital twin, its failure scenarios and a DockSense Hub twin |
 | `snapsure/web` | The SnapSure app |
 | `klipper` | Optional macros for the printer |
 | `docs` | How it works, the digital twin and DockSense |
@@ -182,7 +185,7 @@ python -m playwright install chromium webkit
 pytest
 ```
 
-138 tests run on every change, across Python 3.10, 3.12 and 3.13:
+147 tests run on every change, across Python 3.10, 3.12 and 3.13:
 
 | Area | What is checked |
 |---|---|
@@ -193,6 +196,7 @@ pytest
 | Print check | G-code reading, every status and verdict, and the app's reader matching the engine line for line |
 | Maintenance and alerts | Fixes confirmed or called out, wear per toolhead, alerts sent to ntfy without repeats |
 | Setup | Finding the twin on the network, connecting from the app and saving settings |
+| DockSense | Seating baselines, shallow-seating and slow-park findings, the Hub twin streaming into SnapSure over the network |
 | Macros | `SNAPSURE_SAFE_RESUME` rendered with Klipper's template engine for every dock state |
 | App | Runs in Chromium: every tab, print check, maintenance log, alerts, settings, recovery, first-run setup and live mode against the twin |
 | Safari | Runs in WebKit, the engine behind Safari: iPhone 15 Pro in portrait and landscape, Dynamic Island and Home indicator spacing, Mac Safari and Home Screen app setup |
@@ -211,7 +215,8 @@ pytest
 - [x] Setup and settings in the app
 - [ ] Validate on a real U1 and tune scores with measured data
 - [x] DockSense boards designed, Rev A ready to order ([hardware](hardware/docksense/README.md))
-- [ ] DockSense firmware and validation on a real U1
+- [x] DockSense Hub firmware and DockSense in the app and the digital twin
+- [ ] Build DockSense and validate it on a real U1
 - [ ] Automatic pick-and-park calibration
 
 <br>

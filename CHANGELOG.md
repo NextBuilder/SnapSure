@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- DockSense in SnapSure: a card for the four docks with seating depth and park and pick timing, the same in each toolhead's details, fixes for a shallow or slow dock, and a phone alert when a toolhead sits shallow. Set the Hub's address in Settings or with `snapsure run --docksense`.
+- DockSense Hub firmware for the ESP32-S3-Tiny: reads the four TMAG5273 sensors, times every park and pick, and streams them over Wi-Fi.
+- The digital twin now plays a DockSense Hub too, and the demo shows T2 sinking on its dock as its latch weakens.
 - DockSense Rev A hardware: KiCad 10 projects for the Hub (ESP32-S3) and the Sensor (TMAG5273, four address versions), with Gerbers, BOMs, placement files, schematic PDFs and renders in `hardware/docksense`.
 
 ## 0.2.0
