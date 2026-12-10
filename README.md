@@ -27,18 +27,30 @@ Nothing is flashed or modified. SnapSure reads the information your U1 already s
 
 ## DockSense hardware
 
-<img src="hardware/docksense/images/family.png" alt="DockSense Rev A: the Hub board and four Sensor boards, matte black" width="100%">
+<img src="hardware/docksense/images/boards.png" alt="DockSense Hub and Sensor boards, top and bottom, in matte black" width="100%">
 
-SnapSure also has its own hardware. **DockSense** puts a 3D Hall-effect sensor beside each of the U1's four docks, so SnapSure can see how deeply every toolhead seats and time each swap to the millisecond. A **Hub** with an ESP32-S3 reads four small **Sensor** boards over Qwiic cables and streams to SnapSure over Wi-Fi.
+<h3 align="center">Every dock. Every swap. Measured.</h3>
 
-<img src="hardware/docksense/images/boards.png" alt="DockSense Hub and Sensor boards, top and bottom" width="100%">
+<p align="center">
+  DockSense is SnapSure's own hardware. Four small sensors sit beside the U1's docks and read each toolhead's magnet directly.<br>
+  SnapSure no longer just sees that a swap happened. It sees how well it landed.
+</p>
 
-| Board | What it does |
-|---|---|
-| **Hub** | ESP32-S3 with Wi-Fi, USB-C power with fuse and surge protection, two Qwiic ports |
-| **Sensor** | TI TMAG5273 3-axis Hall sensor at one dock, chains to the next over Qwiic |
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>Seating depth</b><br>How fully every toolhead sits on its dock. Not only whether it is there.</td>
+    <td width="33%" valign="top"><b>Millisecond timing</b><br>Every park and every pick, timed at the dock itself.</td>
+    <td width="33%" valign="top"><b>A second opinion</b><br>When the printer and DockSense disagree, you know something needs a look.</td>
+  </tr>
+</table>
 
-DockSense is optional. SnapSure works fully without it. The KiCad projects, manufacturing files and full specs are in [`hardware/docksense`](hardware/docksense/README.md).
+<img src="hardware/docksense/images/family.png" alt="One DockSense Hub and four DockSense Sensors" width="100%">
+
+<p align="center"><b>One Hub. Four Sensors. One bus.</b></p>
+
+The **Hub** pairs an ESP32-S3 with USB-C power, a fuse and surge protection, and sends every reading to SnapSure over Wi-Fi. Each **Sensor** carries a TI TMAG5273 3-axis Hall sensor on a board just 12 × 22 mm, and passes the bus on to the next one through a single Qwiic cable. Four versions of the chip give each dock its own address, so the whole set works on one bus with no setup.
+
+Matte black, both sides finished, and ready to order. DockSense is optional, and SnapSure works fully without it. [Explore the DockSense hardware](hardware/docksense/README.md).
 
 <br>
 

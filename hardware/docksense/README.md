@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="images/family.png" alt="DockSense Rev A: the Hub board and four Sensor boards, matte black" width="100%">
+  <img src="images/boards.png" alt="DockSense Hub and Sensor boards, top and bottom, in matte black" width="100%">
 </p>
 
 <h1 align="center">DockSense</h1>
 
 <p align="center">
-  Millisecond-level dock sensing for the Snapmaker U1, built for SnapSure.
+  <b>Every dock. Every swap. Measured.</b><br>
+  Dock sensing for the Snapmaker U1, built for SnapSure.
 </p>
 
 <p align="center">
@@ -23,15 +24,21 @@
 
 ## Overview
 
-DockSense is an optional add-on for [SnapSure](../../README.md). It puts a 3D Hall-effect sensor beside each of the U1's four toolhead docks and measures the magnetic field of the docked toolhead directly.
+The Snapmaker U1 knows whether a toolhead is on its dock. DockSense knows how well it got there.
 
-The U1 already tells SnapSure whether a toolhead is docked, about every 250 ms. That is enough to spot a trend over many swaps. DockSense adds what the printer can't see:
+DockSense is SnapSure's own hardware. A small Sensor sits beside each of the U1's four docks and reads the toolhead's magnet directly, while a Hub gathers every reading and sends it to [SnapSure](../../README.md) over Wi-Fi. Nothing on the printer is modified.
 
-- **Seating depth.** The field strength shows how fully a toolhead sits on its dock, not only whether it is there.
-- **Millisecond timing** of every park and pick.
-- **A second opinion.** When the printer and DockSense disagree, a sensor or a toolhead needs attention.
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>Seating depth</b><br>How fully every toolhead sits on its dock. Not only whether it is there.</td>
+    <td width="33%" valign="top"><b>Millisecond timing</b><br>Every park and every pick, timed at the dock itself, where the printer only checks every 250 ms.</td>
+    <td width="33%" valign="top"><b>A second opinion</b><br>When the printer and DockSense disagree, you know a sensor or a toolhead needs a look.</td>
+  </tr>
+</table>
 
-The system is two boards: one **Hub** and four **Sensors**, joined by standard Qwiic cables on a single I²C bus. Nothing on the printer is modified.
+<img src="images/family.png" alt="One DockSense Hub and four DockSense Sensors" width="100%">
+
+<p align="center"><b>One Hub. Four Sensors. One bus.</b></p>
 
 <br>
 
@@ -182,10 +189,6 @@ The background and the open questions are in the [DockSense design notes](../../
 DockSense is part of SnapSure and is published so you can read and review it, but all rights are reserved. Manufacturing, copying, modifying or redistributing the design needs written permission. See [LICENSE](../../LICENSE).
 
 <br>
-
-<p align="center">
-  <img src="images/boards.png" alt="DockSense Hub and Sensor, top and bottom" width="100%">
-</p>
 
 <p align="center">
   <sub>© 2026 Kishan Pratap Singh. All rights reserved. Designed by <b>Next Design</b>.</sub>
