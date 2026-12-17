@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/hero.png" alt="SnapSure: tool-change health for the Snapmaker U1, shown in Safari on a Mac and on an iPhone" width="100%">
+  <img src=".github/assets/banner.png" alt="SnapSure: know which toolhead fails next. The SnapSure app on a Mac and an iPhone, with the DockSense Hub" width="100%">
 </p>
 
 <p align="center">
@@ -7,6 +7,8 @@
   <img src="https://img.shields.io/badge/Snapmaker-U1-1F6FFF" alt="Snapmaker U1">
   <img src="https://img.shields.io/badge/python-3.10%2B-0E1525" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/license-AGPL--3.0-1F6FFF" alt="License: AGPL-3.0">
+  <img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-5E6672" alt="Hardware: CERN-OHL-S-2.0">
+  <a href="https://nextbuilder.github.io/SnapSure/"><img src="https://img.shields.io/badge/live%20demo-open-1DB954" alt="Live demo"></a>
 </p>
 
 <p align="center">
@@ -22,6 +24,15 @@
 The U1's toolchanger is what makes it special, and a single bad swap can end a 20-hour print. The printer already notices a failed swap and retries it. What it can't tell you is that a toolhead is **getting worse**, which one it is, why, or what to fix. SnapSure answers all four.
 
 Nothing is flashed or modified. SnapSure reads the information your U1 already shares on your network, and the app works on any phone or computer.
+
+<table>
+  <tr>
+    <td width="25%" align="center"><h3>4</h3><sub>toolheads scored live,<br>every swap</sub></td>
+    <td width="25%" align="center"><h3>5+ h</h3><sub>early warning before a<br>weakening toolhead fails</sub></td>
+    <td width="25%" align="center"><h3>0</h3><sub>changes to your printer.<br>Nothing to flash.</sub></td>
+    <td width="25%" align="center"><h3>147</h3><sub>automated tests<br>on every change</sub></td>
+  </tr>
+</table>
 
 <br>
 

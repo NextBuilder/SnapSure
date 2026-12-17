@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - SnapSure is now open source: the software under AGPL-3.0 and the DockSense hardware under CERN-OHL-S-2.0. See NOTICE.md.
 - DockSense in SnapSure: a card for the four docks with seating depth and park and pick timing, the same in each toolhead's details, fixes for a shallow or slow dock, and a phone alert when a toolhead sits shallow. Set the Hub's address in Settings or with `snapsure run --docksense`.
