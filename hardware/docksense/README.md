@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/KiCad-10-314CB0" alt="KiCad 10">
   <img src="https://img.shields.io/badge/layers-2-5E6672" alt="2 layers">
   <img src="https://img.shields.io/badge/status-ready%20to%20order-1F6FFF" alt="Ready to order">
+  <img src="https://img.shields.io/badge/license-CERN--OHL--S--2.0-5E6672" alt="License: CERN-OHL-S-2.0">
 </p>
 
 <p align="center">
@@ -230,10 +231,10 @@ The background and the open questions are in the [DockSense design notes](../../
 
 ## License
 
-DockSense is part of SnapSure and is published so you can read and review it, but all rights are reserved. Manufacturing, copying, modifying or redistributing the design needs written permission. See [LICENSE](../../LICENSE).
+DockSense is open hardware. The board designs are licensed under [CERN-OHL-S-2.0](LICENSE): you may build, change and sell them, as long as you share your changed design under the same licence. The Hub firmware is licensed under [AGPL-3.0](../../LICENSE), like the rest of SnapSure. The Snapmaker logo and the SnapSure, DockSense and Next Design marks are not covered. See [NOTICE](../../NOTICE.md).
 
 <br>
 
 <p align="center">
-  <sub>© 2026 Kishan Pratap Singh. All rights reserved. Designed by <b>Next Design</b>.</sub>
+  <sub>© 2026 Kishan Pratap Singh. Designed by <b>Next Design</b>.</sub>
 </p>

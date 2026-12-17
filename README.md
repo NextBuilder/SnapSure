@@ -6,7 +6,7 @@
   <a href="https://github.com/NextBuilder/SnapSure/actions/workflows/ci.yml"><img src="https://github.com/NextBuilder/SnapSure/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Snapmaker-U1-1F6FFF" alt="Snapmaker U1">
   <img src="https://img.shields.io/badge/python-3.10%2B-0E1525" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/license-all%20rights%20reserved-5E6672" alt="All rights reserved">
+  <img src="https://img.shields.io/badge/license-AGPL--3.0-1F6FFF" alt="License: AGPL-3.0">
 </p>
 
 <p align="center">
@@ -231,12 +231,12 @@ SnapSure is an independent project. It is not made, affiliated with or endorsed 
 
 ## License
 
-SnapSure is published so you can read and review it, but all rights are reserved. Copying, modifying or redistributing any part of it needs written permission. See [LICENSE](LICENSE).
+SnapSure is open source. The software is licensed under [AGPL-3.0](LICENSE) and the DockSense hardware under [CERN-OHL-S-2.0](hardware/docksense/LICENSE). Snapmaker's name, logo and product images are used with permission and are not covered. See [NOTICE](NOTICE.md).
 
 Found a security problem? Please report it privately, as described in the [security policy](SECURITY.md).
 
 <br>
 
 <p align="center">
-  <sub>© 2026 Kishan Pratap Singh. All rights reserved. Designed by <b>Next Design</b>.</sub>
+  <sub>© 2026 Kishan Pratap Singh. Designed by <b>Next Design</b>.</sub>
 </p>
